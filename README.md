@@ -71,12 +71,13 @@ Gửi link ở bước 1 cho bạn bè để họ tự cài.
 - GitHub cũng tự build ra một APK mới, có đóng gói sẵn những lá mới thêm. Cài APK mới thì những lá đó xem được cả khi không có mạng.
 
 ## App tự cập nhật (không cần cài lại)
-Mỗi lần mở app lúc có mạng, app tự kiểm tra trên GitHub:
-- **Card pool / banlist** (`www/config.json`): áp dụng ngay.
-- **Giao diện** (`www/app.html`): nếu `www/version.json` có số phiên bản lớn hơn bản đang chạy, app tải bản mới và hiện nút **Cập nhật**.
-  Khi sửa giao diện, nhớ tăng số `version` trong `www/version.json` **và** dòng `<meta name="app-version" ...>` trong `www/app.html` (cùng một số, dạng `NămThángNgàySốThứTự`, ví dụ `2026122801`).
-  Nếu bản mới bị lỗi không mở được, lần mở sau app tự quay về bản cũ.
-- Chỉ những thay đổi phía Android (tên app, icon, quyền…) mới cần cài lại APK.
+Mỗi lần mở app lúc có mạng, màn hình chờ hiện **"Đang kiểm tra cập nhật…"**: app tải `www/app.html` trên GitHub và so nội dung với bản đang có.
+- Có thay đổi (sửa lỗi, thêm tính năng…) → **tự dùng bản mới ngay**, không cần bấm gì, không cần tăng số phiên bản.
+- **Card pool / banlist** (`www/config.json`) cũng tự cập nhật như vậy.
+- Không có mạng: dùng bản mới nhất đã lưu trong máy.
+- Nếu một bản mới bị lỗi không mở được, lần mở sau app tự quay về bản tốt gần nhất.
+- GitHub có thể mất ~5 phút sau khi commit mới phát bản mới.
+- Chỉ những thay đổi phía Android (tên app, icon, plugin…) mới cần cài lại APK.
 
 ## Đổi icon app
 Thay file `resources/icon.jpg` bằng ảnh vuông khác (tối thiểu 512×512), rồi commit. GitHub tự tạo đủ các cỡ icon và màn hình chờ khi build. Đổi icon thì cần cài lại APK.

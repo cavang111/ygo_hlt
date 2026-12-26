@@ -1,38 +1,92 @@
-"""Vẽ icon và màn hình chờ cho app (chạy một lần, kết quả đã có sẵn trong project)."""
-import math, os
-from PIL import Image, ImageDraw
-BG=(18,24,38,255); GOLD=(224,180,76,255); GOLD2=(243,210,122,255)
-def art(d, W, sc, ox=0, oy=0):
-    cx,cy=W/2+ox,W/2+oy; ch=W*sc; cw=ch*0.69
-    x0,y0=cx-cw/2-ch*0.05,cy-ch/2
-    d.rounded_rectangle([x0,y0,x0+cw,y0+ch],radius=int(cw*0.08),fill=(42,53,85,255),outline=GOLD,width=max(1,int(ch*0.031)))
-    m=cw*0.12; d.rectangle([x0+m,y0+ch*0.17,x0+cw-m,y0+ch*0.6],fill=(28,37,64,255))
-    sx,sy,r=x0+cw/2,y0+ch*0.385,cw*0.22
-    d.polygon([(sx+(r if i%2==0 else r*0.42)*math.sin(i*math.pi/5),sy-(r if i%2==0 else r*0.42)*math.cos(i*math.pi/5)) for i in range(10)],fill=GOLD2)
-    for k in range(3): d.rounded_rectangle([x0+m,y0+ch*(0.67+k*0.08),x0+cw-m-(k*cw*0.15),y0+ch*(0.705+k*0.08)],radius=int(ch*0.01),fill=(90,104,140,255))
-    mx,my,mr=x0+cw*0.95,y0+ch*0.8,ch*0.15; lw=max(1,int(ch*0.044))
-    d.ellipse([mx-mr,my-mr,mx+mr,my+mr],fill=(18,24,38,235),outline=GOLD2,width=lw)
-    a=mr*0.72; d.line([mx+a,my+a,mx+a+ch*0.125,my+a+ch*0.125],fill=GOLD2,width=int(lw*1.3))
-def icon(size, mode):
-    S=4; W=size*S; im=Image.new('RGBA',(W,W),(0,0,0,0)); d=ImageDraw.Draw(im)
-    if mode=='rounded': d.rounded_rectangle([0,0,W-1,W-1],radius=int(W*0.22),fill=BG); art(d,W,0.8)
-    elif mode=='circle': d.ellipse([0,0,W-1,W-1],fill=BG); art(d,W,0.66)
-    elif mode=='full': d.rectangle([0,0,W,W],fill=BG); art(d,W,0.62)
-    elif mode=='fg': art(d,W,0.5)
-    return im.resize((size,size),Image.LANCZOS)
-def splash(w,h):
-    S=2; im=Image.new('RGB',(w*S,h*S),(13,18,32)); d=ImageDraw.Draw(im)
-    side=min(w,h)*S*0.45; tmp=icon(int(side/S)*S,'rounded')
-    im.paste(tmp,(int((w*S-tmp.width)/2),int((h*S-tmp.height)/2)),tmp)
-    return im.resize((w,h),Image.LANCZOS)
-if __name__=='__main__':
-    root=os.path.join(os.path.dirname(__file__),'..')
-    web=os.path.join(root,'www','icons'); res=os.path.join(root,'android','app','src','main','res')
-    icon(192,'rounded').save(f'{web}/icon-192.png'); icon(512,'rounded').save(f'{web}/icon-512.png'); icon(512,'full').save(f'{web}/maskable-512.png')
-    for dens,px in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
-        icon(px,'rounded').save(f'{res}/mipmap-{dens}/ic_launcher.png')
-        icon(px,'circle').save(f'{res}/mipmap-{dens}/ic_launcher_round.png')
-        icon(int(px*2.25),'fg').save(f'{res}/mipmap-{dens}/ic_launcher_foreground.png')
-    for f in os.popen(f'find {res} -name splash.png').read().split():
-        w,h=Image.open(f).size; splash(w,h).save(f)
-    print('ok')
+"""Tạo icon app và màn hình chờ từ MỘT ảnh gốc: resources/icon.jpg (hoặc icon.png).
+
+GitHub tự chạy file này mỗi lần build. Muốn đổi icon: chỉ cần thay ảnh trong
+thư mục resources/ (ảnh vuông, tối thiểu 512x512), rồi commit.
+"""
+import os
+from PIL import Image, ImageDraw, ImageStat
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+RES = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'res')
+WEB = os.path.join(ROOT, 'www', 'icons')
+SPLASH_BG = (13, 18, 32)
+
+
+def load_source():
+    for name in ('icon.jpg', 'icon.png', 'icon.jpeg', 'icon.webp'):
+        p = os.path.join(ROOT, 'resources', name)
+        if os.path.exists(p):
+            im = Image.open(p).convert('RGB')
+            s = min(im.size)                       # cắt giữa cho vuông
+            l, t = (im.width - s) // 2, (im.height - s) // 2
+            return im.crop((l, t, l + s, t + s))
+    raise SystemExit('Không thấy resources/icon.jpg')
+
+
+def edge_color(im):
+    w, h = im.size
+    strips = [im.crop((0, 0, w, 8)), im.crop((0, h - 8, w, h)), im.crop((0, 0, 8, h)), im.crop((w - 8, 0, w, h))]
+    cols = [ImageStat.Stat(s).mean for s in strips]
+    return tuple(int(sum(c[i] for c in cols) / 4) for i in range(3))
+
+
+def masked(src, size, shape):
+    S = 4
+    big = src.resize((size * S, size * S), Image.LANCZOS).convert('RGBA')
+    mask = Image.new('L', big.size, 0)
+    d = ImageDraw.Draw(mask)
+    if shape == 'circle':
+        d.ellipse([0, 0, big.width - 1, big.height - 1], fill=255)
+    else:
+        d.rounded_rectangle([0, 0, big.width - 1, big.height - 1], radius=int(big.width * 0.2), fill=255)
+    big.putalpha(mask)
+    return big.resize((size, size), Image.LANCZOS)
+
+
+def foreground(src, size, scale=0.78):
+    # Lớp trước của icon thích ứng (Android 8+): ảnh nằm giữa, chừa lề để máy cắt tròn/bo góc không mất nội dung
+    canvas = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    inner = int(size * scale)
+    canvas.paste(src.resize((inner, inner), Image.LANCZOS), ((size - inner) // 2,) * 2)
+    return canvas
+
+
+def splash(src, w, h):
+    im = Image.new('RGB', (w, h), SPLASH_BG)
+    side = int(min(w, h) * 0.5)
+    icon = masked(src, side, 'rounded')
+    im.paste(icon, ((w - side) // 2, (h - side) // 2), icon)
+    return im
+
+
+def main():
+    src = load_source()
+    bg = edge_color(src)
+    os.makedirs(WEB, exist_ok=True)
+    masked(src, 192, 'rounded').save(os.path.join(WEB, 'icon-192.png'))
+    masked(src, 512, 'rounded').save(os.path.join(WEB, 'icon-512.png'))
+    full = Image.new('RGB', (512, 512), bg)
+    fg = foreground(src, 512, 0.8)
+    full.paste(fg, (0, 0), fg)
+    full.save(os.path.join(WEB, 'maskable-512.png'))
+
+    if os.path.isdir(RES):
+        for dens, px in {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}.items():
+            d = os.path.join(RES, f'mipmap-{dens}')
+            os.makedirs(d, exist_ok=True)
+            masked(src, px, 'rounded').save(os.path.join(d, 'ic_launcher.png'))
+            masked(src, px, 'circle').save(os.path.join(d, 'ic_launcher_round.png'))
+            foreground(src, int(px * 2.25)).save(os.path.join(d, 'ic_launcher_foreground.png'))
+        with open(os.path.join(RES, 'values', 'ic_launcher_background.xml'), 'w', encoding='utf-8') as f:
+            f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+                    f'    <color name="ic_launcher_background">#{bg[0]:02X}{bg[1]:02X}{bg[2]:02X}</color>\n</resources>\n')
+        for dirpath, _, files in os.walk(RES):
+            if 'splash.png' in files:
+                p = os.path.join(dirpath, 'splash.png')
+                w, h = Image.open(p).size
+                splash(src, w, h).save(p)
+    print('Đã tạo icon và màn hình chờ, màu nền icon:', bg)
+
+
+if __name__ == '__main__':
+    main()

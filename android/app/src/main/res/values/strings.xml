@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">YGO Tra Cứu</string>
-    <string name="title_activity_main">YGO Tra Cứu</string>
+    <string name="app_name">HLTmemories</string>
+    <string name="title_activity_main">HLTmemories</string>
     <string name="package_name">vn.ygotracuu.app</string>
     <string name="custom_url_scheme">vn.ygotracuu.app</string>
 </resources>

@@ -28,23 +28,26 @@ jobs:
       IMAGES: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.images) || 'true' }}
     steps:
       - name: Lấy code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Cài Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
 
       - name: Cài Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
           cache: gradle
 
-      - name: Cài Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Chấp nhận giấy phép Android SDK (máy build có sẵn SDK)
+        run: |
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -1)
+          echo "Dùng $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
 
       - name: Lấy lại hình thẻ đã tải ở lần build trước
         uses: actions/cache@v4

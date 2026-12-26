@@ -1,7 +1,7 @@
 // Service worker: chạy offline + lưu hình thẻ (mỗi hình chỉ tải một lần)
-const SHELL = 'ygo-shell-v1';
+const SHELL = 'ygo-shell-v2';
 const IMAGES = 'ygo-img-v1';
-const SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'config.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
+const SHELL_FILES = ['./', 'index.html', 'app.html', 'assets/bg.jpg', 'manifest.webmanifest', 'config.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
@@ -34,7 +34,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
 
   // config.json và trang chính: ưu tiên mạng để nhận cập nhật, mất mạng thì dùng bản đã lưu
-  if (url.pathname.endsWith('/config.json') || req.mode === 'navigate') {
+  if (url.pathname.endsWith('/config.json') || url.pathname.endsWith('/app.html') || req.mode === 'navigate') {
     e.respondWith(fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(SHELL).then(c => c.put(req.mode === 'navigate' ? 'index.html' : req, copy)); }
       return res;

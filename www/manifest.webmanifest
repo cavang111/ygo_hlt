@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "YGO Tra Cứu",
-  "short_name": "YGO Tra Cứu",
+  "name": "HLTmemories",
+  "short_name": "HLTmemories",
   "description": "Tra cứu thẻ bài theo card pool và banlist riêng của nhóm",
   "lang": "vi",
   "start_url": "./",

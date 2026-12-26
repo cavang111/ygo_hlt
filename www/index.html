@@ -7,40 +7,81 @@
 <title>HLTmemories</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<style>html,body{margin:0;background:#0d1220;color:#8d98b5;font:15px system-ui,sans-serif}#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}</style>
+<style>
+html,body{margin:0;background:#0d1220;color:#8d98b5;font:15px system-ui,sans-serif}
+#boot{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center}
+#boot img{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 24px #0008}
+</style>
 </head>
 <body>
-<div id="boot">Đang mở…</div>
+<div id="boot"><img src="icons/icon-192.png" alt=""><div id="bootText">Đang mở…</div></div>
 <script>
 /*
-  Bộ khởi động. Giao diện thật nằm trong app.html.
-  - Bình thường dùng app.html đóng gói sẵn trong APK.
-  - Nếu app đã tải được bản mới hơn từ GitHub (lưu trong máy), dùng bản mới đó.
-  - Nếu bản mới lần trước mở không thành công, tự quay về bản đóng gói.
+  Bộ khởi động — giao diện thật nằm trong app.html.
+  Mỗi lần mở app:
+   1. Có mạng → "Đang kiểm tra cập nhật…": tải app.html trên GitHub và SO NỘI DUNG với bản đang có.
+      Khác (vì vừa sửa lỗi / thêm tính năng) → dùng bản mới ngay và lưu lại. Giống → mở bình thường.
+      Không cần tăng số phiên bản: cứ thay đổi là tự nhận ra.
+   2. Không có mạng / mạng chậm → dùng bản mới nhất đã lưu trong máy (hoặc bản đóng gói trong APK).
+   3. Bản nào mở bị lỗi thì lần sau tự bỏ qua, quay về bản trước.
 */
 (async function () {
-  var html = null, bundled = '0';
+  var LS = window.localStorage;
+  function get(k) { try { return LS.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { LS.setItem(k, v); return true; } catch (e) { return false; } }
+  function del(k) { try { LS.removeItem(k); } catch (e) {} }
+  function hash(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16) + '-' + s.length; }
+  function valid(h) { return !!h && /name="app-version"/.test(h) && h.trimEnd().slice(-7).toLowerCase() === '</html>'; }
+  function say(t) { document.getElementById('bootText').textContent = t; }
+
+  // Bản đóng gói trong APK
+  var bundled = null, base = null;
+  try { bundled = await (await fetch('app.html', { cache: 'no-cache' })).text(); } catch (e) {}
   try {
-    html = await (await fetch('app.html', { cache: 'no-cache' })).text();
-    var m = html.match(/name="app-version" content="([^"]+)"/);
-    if (m) bundled = m[1];
+    var cfg = await (await fetch('config.json', { cache: 'no-cache' })).json();
+    if (cfg.remoteConfigUrl) base = cfg.remoteConfigUrl.replace(/config\.json(\?.*)?$/, '');
   } catch (e) {}
-  try {
-    var ver = localStorage.getItem('ota_ver'), ota = localStorage.getItem('ota_html');
-    if (ota && ver && ver > bundled && ver !== localStorage.getItem('ota_bad')) {
-      if (localStorage.getItem('ota_booting') === ver) {
-        localStorage.setItem('ota_bad', ver);           // lần trước mở bản này bị lỗi → bỏ qua
-        localStorage.removeItem('ota_booting');
-      } else {
-        localStorage.setItem('ota_booting', ver);       // app.html xóa cờ này khi mở xong
-        html = ota;
+  var bh = bundled ? hash(bundled) : '';
+  var html = bundled, h = bh;
+
+  // Vừa cài APK mới → bỏ bản đã tải cho APK cũ
+  if (get('ota_base') !== bh) { ['ota_html', 'ota_hash', 'ota_ver', 'ota_prev_html', 'ota_prev_hash'].forEach(del); set('ota_base', bh); }
+
+  // Bản đã tải về lần trước
+  var bad = get('ota_bad'), oh = get('ota_html'), ohash = get('ota_hash');
+  if (oh && ohash && ohash !== bad) {
+    if (get('ota_booting') === ohash) {                  // lần trước mở bản này bị lỗi → quay về bản tốt gần nhất
+      set('ota_bad', ohash); bad = ohash; del('ota_booting');
+      var ph = get('ota_prev_html'), phash = get('ota_prev_hash');
+      if (ph && phash && phash !== bad) { set('ota_html', ph); set('ota_hash', phash); html = ph; h = phash; }
+      else { del('ota_html'); del('ota_hash'); }
+    } else { html = oh; h = ohash; }
+  }
+
+  // Kiểm tra cập nhật trên GitHub
+  if (base && navigator.onLine !== false) {
+    say('Đang kiểm tra cập nhật…');
+    try {
+      var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 5000);
+      var res = await fetch(base + 'app.html', { cache: 'no-cache', signal: ctl.signal });
+      var nh = await res.text(); clearTimeout(timer);
+      var nhash = valid(nh) ? hash(nh) : null;
+      if (nhash && nhash !== h && nhash !== bad) {
+        say('Đang cập nhật bản mới…');
+        html = nh; h = nhash;
+        if (nhash !== bh) {
+          if (oh && ohash && ohash !== bad) { set('ota_prev_html', oh); set('ota_prev_hash', ohash); }  // giữ bản tốt hiện tại để dự phòng
+          set('ota_html', nh); set('ota_hash', nhash);
+        }
+        else { del('ota_html'); del('ota_hash'); }
       }
-    } else if (ver && ver <= bundled) {
-      localStorage.removeItem('ota_html');              // APK mới hơn bản đã tải → dọn đi
-      localStorage.removeItem('ota_ver');
-    }
-  } catch (e) {}
-  if (!html) { document.getElementById('boot').textContent = 'Không mở được app.'; return; }
+    } catch (e) {}
+  }
+
+  if (!html) { say('Không mở được app.'); return; }
+  if (h !== bh) set('ota_booting', h); else del('ota_booting');   // app.html xóa cờ này khi mở xong
+  window.__appHash = h;
+
   // Giữ lại khoảng cách vùng an toàn (thanh trạng thái) mà Android đã truyền vào trang
   var keep = document.documentElement.getAttribute('style') || '';
   document.open(); document.write(html); document.close();

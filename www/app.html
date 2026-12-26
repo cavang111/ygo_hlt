@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
-<meta name="app-version" content="2026122701">
+<meta name="app-version" content="2026122702">
 <meta name="description" content="Tra cứu thẻ bài theo card pool và banlist riêng của nhóm">
 <title>HLTmemories</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -146,6 +146,28 @@ table.rules td:first-child{color:var(--mute);width:42%}
 .bseg button b{font-size:18px;color:var(--text)}
 .bseg button.on{border-color:var(--gold);color:var(--gold2);background:rgba(224,180,76,.12)}
 .ghead{color:#c9d2ea;font-size:13px;font-weight:600;margin:14px 4px 6px;text-transform:uppercase;letter-spacing:.5px}
+.dp{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;background:#0d1220}
+.dp-bar{display:flex;align-items:center;gap:6px;padding:calc(8px + var(--sat)) 8px 8px;border-bottom:1px solid var(--line);background:rgba(13,18,32,.9)}
+.dp-bar h2{flex:1;margin:0;font-size:18px}
+.dp-bar .ib{background:none;border:0;color:var(--text);width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.dp-bar .ib:active{background:#ffffff14}
+.dp-bar .ib svg{width:24px;height:24px}
+.dp-bar .ib:disabled{opacity:.3}
+.dp-pos{color:var(--mute);font-size:13px;min-width:52px;text-align:center}
+.dp-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px calc(24px + var(--safe-b));touch-action:pan-y}
+.dp-inner{max-width:560px;margin:0 auto;transition:transform .18s ease,opacity .18s ease}
+.dp-inner.out-l{transform:translateX(-40px);opacity:0}.dp-inner.out-r{transform:translateX(40px);opacity:0}
+.dp-img{display:block;width:min(300px,78vw);aspect-ratio:421/614;margin:4px auto 0;border-radius:12px;object-fit:cover;background:#0a0f1b;box-shadow:0 0 0 3px var(--fc),0 8px 30px #000a}
+.dp-name{text-align:center;font-size:22px;font-weight:700;margin:16px 0 2px;line-height:1.25}
+.dp-sub{text-align:center;color:#b5bfd8;font-size:15px}
+.dp-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.dp-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(30,36,54,.9);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.dp-chip .attr,.dp-chip .banb{position:static;width:22px;height:22px;font-size:12px;border-width:1px}
+.dp-chip .star{width:20px;height:20px;font-size:12px}
+.dp-h{font-weight:700;margin:16px 0 6px;font-size:15px}
+.dp .desc{margin-top:0;background:rgba(30,36,54,.85)}
+.dp .kv{background:rgba(30,36,54,.6);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.dp-hint{text-align:center;color:var(--mute);font-size:12px;margin-top:14px}
 .upd{position:fixed;left:12px;right:12px;bottom:calc(84px + var(--safe-b));z-index:85;display:flex;align-items:center;gap:10px;background:#273152;border:1px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px #000a;max-width:560px;margin:0 auto}
 .upd span{flex:1;font-size:14px}
 </style>
@@ -224,7 +246,9 @@ table.rules td:first-child{color:var(--mute);width:42%}
   </div>
 </div>
 
-<!-- Chi tiết -->
+<!-- Chi tiết (toàn màn hình, kiểu Yugipedia) -->
+<div class="dp hidden" id="detailPage"></div>
+<!-- Hộp thoại phụ -->
 <div class="overlay hidden" id="detailSheet"><div class="sheet" id="detailBody"></div></div>
 
 <script>
@@ -382,18 +406,30 @@ async function checkRemoteConfig(){
 /* ================= Tự cập nhật giao diện ================= */
 // Bản giao diện đang chạy (index.html chọn giữa bản đóng gói trong APK và bản mới tải từ GitHub)
 const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '0';
+function strHash(s){ let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16) + '-' + s.length; }
+// Kiểm tra lại trong lúc đang dùng (vd. vừa có mạng): nếu GitHub có bản khác, tải sẵn để lần mở sau dùng luôn
 async function checkAppUpdate(){
   const url = S.serverCfg && S.serverCfg.remoteConfigUrl;
   if (!url || !navigator.onLine) return;
   const base = url.replace(/config\.json(\?.*)?$/, '');
   try {
+    if (window.__appHash) {
+      // Bộ khởi động mới: so nội dung, không cần số phiên bản
+      const html = await (await fetch(base + 'app.html', {cache:'no-cache'})).text();
+      if (!/name="app-version"/.test(html) || !html.trimEnd().toLowerCase().endsWith('</html>')) return;
+      const h = strHash(html);
+      if (h === window.__appHash || h === localStorage.getItem('ota_bad') || h === localStorage.getItem('ota_hash')) return;
+      localStorage.setItem('ota_html', html); localStorage.setItem('ota_hash', h);
+      toast('Đã tải bản cập nhật — sẽ dùng khi mở lại app');
+      return;
+    }
+    // Bộ khởi động cũ (APK đời đầu): dùng version.json
     const t = '?t=' + Date.now();
     const v = await (await fetch(base + 'version.json' + t, {cache:'no-store'})).json();
     const ver = String(v.version || '');
     if (!(ver > APP_VERSION) || ver === localStorage.getItem('ota_bad')) return;
     if (localStorage.getItem('ota_ver') !== ver) {
       const html = await (await fetch(base + 'app.html' + t, {cache:'no-store'})).text();
-      // Chỉ nhận bản tải về đầy đủ và đúng phiên bản
       if (!html.includes(`name="app-version" content="${ver}"`) || !html.trimEnd().endsWith('</html>')) return;
       localStorage.setItem('ota_html', html);
       localStorage.setItem('ota_ver', ver);
@@ -544,7 +580,7 @@ function banBadge(cp){
   if (cp === 0) b.innerHTML = BAN_ICON; else b.textContent = cp;
   return b;
 }
-function cardTile(c){
+function cardTile(c, list){
   const cp = copiesOf(c.id), k = kindOf(c);
   const fc = FRAME_COLOR[k === 'monster' ? c.frameType : k] || '#c8763c';
   let attr = null;
@@ -555,7 +591,7 @@ function cardTile(c){
     ? el('span', {class:'lv'}, c.frameType === 'link' ? 'L' : el('span', {class:'star' + (c.frameType === 'xyz' ? ' x' : '')}, '★'), lvNum) : null;
   const img = el('img', {loading:'lazy', decoding:'async', alt:'', ...imgAttrs(c.id)});
   img.addEventListener('error', () => { if (img.src === PH) img.classList.add('ph'); });
-  return el('button', {class:'rc' + (cp === 0 ? ' f0' : ''), style:`--fc:${fc}`, onclick:() => openDetail(c)},
+  return el('button', {class:'rc' + (cp === 0 ? ' f0' : ''), style:`--fc:${fc}`, onclick:() => openDetail(c, list || S.results)},
     el('span', {class:'tw'}, el('span', {class:'th'}, img), attr, banBadge(cp)),
     el('span', {class:'info'}, el('span', {class:'nm'}, c.name), el('span', {class:'sub'}, subLine(c))),
     lv);
@@ -629,69 +665,142 @@ let searchT;
 function debouncedSearch(){ clearTimeout(searchT); searchT = setTimeout(runSearch, 180); }
 
 /* ================= Modal ================= */
-// Mở cửa sổ sẽ thêm một mục lịch sử, để nút Back của Android đóng cửa sổ thay vì thoát app
+/* ===== Nút Back ===== */
+// Trong app Android (có plugin App): tự xử lý nút Back. Trên web: dùng lịch sử trình duyệt.
+const BACK_PLUGIN = IS_NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+const useHistory = !BACK_PLUGIN;
+const anyOpen = () => [...document.querySelectorAll('.overlay:not(.hidden), #detailPage:not(.hidden)')];
 function show(sel){
   const o = $(sel), wasOpen = !o.classList.contains('hidden');
   o.classList.remove('hidden'); document.body.style.overflow = 'hidden';
-  if (!wasOpen) history.pushState({modal:sel}, '');
+  if (!wasOpen && useHistory) history.pushState({modal:sel}, '');
 }
-function hide(sel){ $(sel).classList.add('hidden'); if (!document.querySelector('.overlay:not(.hidden)')) document.body.style.overflow = ''; }
-function closeModal(sel){ if (history.state && history.state.modal === sel) history.back(); else hide(sel); }
-window.addEventListener('popstate', () => {
-  const open = [...document.querySelectorAll('.overlay:not(.hidden)')];
-  if (open.length) hide('#' + open[open.length - 1].id);
-  else if (S.tab !== 'search') setTab('search', true);
-});
+function hide(sel){ $(sel).classList.add('hidden'); if (!anyOpen().length) document.body.style.overflow = ''; }
+function closeModal(sel){ if (useHistory && history.state && history.state.modal === sel) history.back(); else hide(sel); }
+// Lùi một bước trong app. Trả về false nếu đã ở trang chủ.
+function stepBack(){
+  const open = anyOpen();
+  if (open.length) { hide('#' + open[open.length - 1].id); return true; }
+  if (S.tab !== 'search') { setTab('search', true); return true; }
+  return false;
+}
+let exitArmed = 0;
+if (BACK_PLUGIN) {
+  BACK_PLUGIN.addListener('backButton', () => {
+    if (stepBack()) return;
+    if (Date.now() - exitArmed < 2000) BACK_PLUGIN.exitApp();
+    else { exitArmed = Date.now(); toast('Nhấn Back lần nữa để thoát'); }
+  });
+}
+window.addEventListener('popstate', () => { if (useHistory) stepBack(); });
 document.addEventListener('click', e => {
   if (e.target.matches('[data-close]')) closeModal('#' + e.target.closest('.overlay').id);
   else if (e.target.classList.contains('overlay')) closeModal('#' + e.target.id);
 });
 window.addEventListener('keydown', e => { if (e.key === 'Escape') { const open = [...document.querySelectorAll('.overlay:not(.hidden)')]; if (open.length) closeModal('#' + open[open.length - 1].id); } });
 
-/* ================= Chi tiết thẻ ================= */
-function openDetail(c){
-  const k = kindOf(c), cp = copiesOf(c.id), inPool = S.allowedSet.has(c.id);
-  const big = el('img', {class:'big', alt:'', ...imgAttrs(c.id, true)});
-  const arts = (c.arts || []).length > 1 ? el('div', {class:'arts'}, c.arts.map((a, i) => {
+/* ================= Chi tiết thẻ (toàn màn hình, vuốt để xem lá trước/sau) ================= */
+const ICO_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+const ICO_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>';
+const ICO_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>';
+S.dList = []; S.dIndex = 0;
+// list: danh sách đang xem (kết quả tìm, một tab banlist…) để vuốt qua lại
+function openDetail(c, list){
+  if (list) { S.dList = list; S.dIndex = Math.max(0, list.indexOf(c)); }
+  else { const i = S.dList.findIndex(x => x.id === c.id); if (i >= 0) { S.dList[i] = c; S.dIndex = i; } else { S.dList = [c]; S.dIndex = 0; } }
+  renderDetail();
+  const page = $('#detailPage');
+  if (page.classList.contains('hidden')) { show('#detailPage'); $('#detailPage .dp-body').scrollTop = 0; }
+}
+function detailStep(dir){
+  const i = S.dIndex + dir;
+  if (i < 0 || i >= S.dList.length) return;
+  const inner = $('#detailPage .dp-inner');
+  inner.classList.add(dir > 0 ? 'out-l' : 'out-r');
+  setTimeout(() => {
+    S.dIndex = i; renderDetail(dir);
+    $('#detailPage .dp-body').scrollTop = 0;
+    const n = $('#detailPage .dp-inner'); n.classList.add(dir > 0 ? 'out-r' : 'out-l');
+    requestAnimationFrame(() => requestAnimationFrame(() => n.classList.remove('out-l', 'out-r')));
+  }, 150);
+}
+function renderDetail(){
+  const c = S.dList[S.dIndex], k = kindOf(c), cp = copiesOf(c.id), inPool = S.allowedSet.has(c.id);
+  const fc = FRAME_COLOR[k === 'monster' ? c.frameType : k] || '#c8763c';
+  const big = el('img', {class:'dp-img', alt:'', ...imgAttrs(c.id, true)});
+  const arts = (c.arts || []).length > 1 ? el('div', {class:'arts', style:'justify-content:center'}, c.arts.map((a, i) => {
     const b = el('button', {class:i ? '' : 'on', onclick:() => { const l = srcList(a, true); big.dataset.alt = l.slice(1).join('|'); big.src = l[0]; b.parentNode.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); }}, el('img', {alt:'', loading:'lazy', ...imgAttrs(a)}));
     return b;
   })) : null;
+
+  const chips = [];
+  if (inPool) chips.push(el('span', {class:'dp-chip status s' + cp, style:'margin:0'}, cp < 3 ? banBadge(cp) : '✓', BAN_TXT[cp]));
+  else chips.push(el('span', {class:'dp-chip status s0', style:'margin:0'}, 'Không có trong card pool'));
+  if (k === 'monster') {
+    if (ATTR_ICON[c.attribute]) chips.push(el('span', {class:'dp-chip'}, el('span', {class:'attr', style:`--ac:${ATTR_ICON[c.attribute][1]}`}, ATTR_ICON[c.attribute][0]), ATTR[c.attribute] || c.attribute));
+    const lvNum = c.frameType === 'link' ? c.linkval : c.level;
+    if (lvNum != null) chips.push(el('span', {class:'dp-chip'}, c.frameType === 'link' ? 'LINK' : el('span', {class:'star' + (c.frameType === 'xyz' ? ' x' : '')}, '★'), (c.frameType === 'xyz' ? 'Rank ' : c.frameType === 'link' ? '-' : 'Cấp ') + lvNum));
+    chips.push(el('span', {class:'dp-chip'}, `ATK ${fmtStat(c.atk)}` + (c.frameType === 'link' ? '' : ` / DEF ${fmtStat(c.def)}`)));
+  } else if (c.race) chips.push(el('span', {class:'dp-chip'}, ICON[c.race] || c.race));
+
   const kv = [];
   const row = (k2, v) => { if (v != null && v !== '') kv.push(el('dt', {}, k2), el('dd', {}, v)); };
-  row('Loại', c.type);
-  if (k === 'monster') {
-    row('Hệ', c.attribute ? `${ATTR[c.attribute] || ''} (${c.attribute})` : null);
-    row('Tộc', c.race ? `${RACE[c.race] || c.race} (${c.race})` : null);
-    if (c.frameType === 'xyz') row('Rank', c.level); else if (c.linkval) row('Link', c.linkval); else row('Cấp', c.level);
-    if (c.scale != null) row('Scale', c.scale);
-    row('ATK / DEF', `${fmtStat(c.atk)} / ${c.linkval ? '–' : fmtStat(c.def)}`);
-  } else row('Kiểu', c.race ? `${ICON[c.race] || c.race} (${c.race})` : null);
+  if (k === 'monster') row('Tộc', c.race ? `${RACE[c.race] || c.race} (${c.race})` : null);
+  if (c.scale != null) row('Scale', c.scale);
   row('Archetype', c.archetype);
   row('Ra mắt TCG', c.tcg);
   row('Passcode', c.id);
-
-  const status = inPool
-    ? el('span', {class:'status s' + cp}, cp < 3 ? el('span', {class:'badge b' + cp, style:'position:static;width:20px;height:20px;min-width:20px;font-size:11px;border-width:1px'}, cp) : '✓', BAN_TXT[cp])
-    : el('span', {class:'status s0'}, 'Không có trong card pool');
 
   let admin = null;
   if (S.admin) {
     const sel = el('select', {style:'background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px'},
       [3, 2, 1, 0].map(n => el('option', {value:n, selected:n === cp}, `${n} bản · ${['Cấm','Giới hạn','Bán giới hạn','Không giới hạn'][n]}`)));
-    sel.onchange = () => { setCopies(c.id, +sel.value); openDetail(c); };
-    const tog = el('button', {class:'btn sm ' + (inPool ? 'danger' : 'gold'), onclick:async () => { await togglePool(c, !inPool); openDetail(c); }}, inPool ? 'Gỡ khỏi card pool' : 'Thêm vào card pool');
+    sel.onchange = () => { setCopies(c.id, +sel.value); renderDetail(); };
+    const tog = el('button', {class:'btn sm ' + (inPool ? 'danger' : 'gold'), onclick:async () => { await togglePool(c, !inPool); renderDetail(); }}, inPool ? 'Gỡ khỏi card pool' : 'Thêm vào card pool');
     admin = el('div', {class:'admin-box'}, el('h4', {}, 'Quản lý'), el('div', {class:'row'}, tog, inPool ? sel : null));
   }
 
-  $('#detailBody').replaceChildren(
-    el('h2', {}, el('span'), el('button', {class:'x', 'data-close':true}, '×')),
-    el('div', {class:'detail'},
-      el('div', {}, big, arts),
-      el('div', {}, el('h3', {}, c.name), status, el('dl', {class:'kv'}, kv), el('div', {class:'desc'}, c.desc || ''),
-        c.url ? el('p', {class:'note'}, el('a', {href:c.url, target:'_blank', rel:'noopener', style:'color:var(--gold2)'}, 'Xem trên YGOPRODeck ↗')) : null,
-        admin)));
-  show('#detailSheet');
+  const n = S.dList.length, i = S.dIndex;
+  const bar = el('div', {class:'dp-bar'},
+    el('button', {class:'ib', 'aria-label':'Quay lại', onclick:() => closeModal('#detailPage')}),
+    el('h2', {}, 'Chi tiết'),
+    n > 1 ? el('button', {class:'ib', 'aria-label':'Lá trước', disabled:i === 0, onclick:() => detailStep(-1)}) : null,
+    n > 1 ? el('span', {class:'dp-pos'}, `${i + 1}/${n}`) : null,
+    n > 1 ? el('button', {class:'ib', 'aria-label':'Lá sau', disabled:i === n - 1, onclick:() => detailStep(1)}) : null);
+  const btns = bar.querySelectorAll('.ib');
+  btns[0].innerHTML = ICO_BACK;
+  if (btns[1]) btns[1].innerHTML = ICO_PREV;
+  if (btns[2]) btns[2].innerHTML = ICO_NEXT;
+
+  const body = el('div', {class:'dp-body'}, el('div', {class:'dp-inner', style:`--fc:${fc}`},
+    big, arts,
+    el('div', {class:'dp-name'}, c.name),
+    el('div', {class:'dp-sub'}, subLine(c)),
+    el('div', {class:'dp-chips'}, chips),
+    el('div', {class:'dp-h'}, k === 'monster' && c.type.includes('Normal') ? 'Mô tả' : 'Hiệu ứng'),
+    el('div', {class:'desc'}, c.desc || ''),
+    kv.length ? el('div', {class:'dp-h'}, 'Thông tin') : null,
+    kv.length ? el('dl', {class:'kv'}, kv) : null,
+    c.url ? el('p', {class:'note', style:'text-align:center'}, el('a', {href:c.url, target:'_blank', rel:'noopener', style:'color:var(--gold2)'}, 'Xem trên YGOPRODeck ↗')) : null,
+    admin,
+    n > 1 ? el('div', {class:'dp-hint'}, '← Vuốt sang trái / phải để xem lá khác →') : null));
+
+  // Vuốt ngang để chuyển lá
+  let x0 = null, y0 = 0, t0 = 0;
+  body.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, {passive:true});
+  body.addEventListener('touchend', e => {
+    if (x0 == null) return;
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+    // bỏ qua vuốt từ sát mép (cử chỉ Back của Android)
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - t0 < 700) detailStep(dx < 0 ? 1 : -1);
+  }, {passive:true});
+
+  fill($('#detailPage'), bar, body);
 }
+window.addEventListener('keydown', e => {
+  if ($('#detailPage').classList.contains('hidden')) return;
+  if (e.key === 'ArrowRight') detailStep(1); else if (e.key === 'ArrowLeft') detailStep(-1);
+});
 
 /* ================= Chỉnh sửa (Quản lý) ================= */
 function setCopies(id, n){
@@ -728,6 +837,7 @@ function renderBanlist(){
   const tab = S.banTab;
   const list = groups[tab].sort((a, b) => kindOrder(a) - kindOrder(b) || a.name.localeCompare(b.name));
   const kinds = [['monster', 'Quái thú'], ['spell', 'Phép'], ['trap', 'Bẫy']];
+  const ordered = kinds.flatMap(([k]) => list.filter(c => kindOf(c) === k));
   fill($('#page-banlist'),
     el('div', {class:'section'}, el('h2', {}, 'Banlist ' + (S.cfg.formatName || '')),
       el('p', {}, 'Lá không có trong banlist được dùng 3 bản. Số bản tính gộp Main, Extra và Side.'),
@@ -735,7 +845,7 @@ function renderBanlist(){
         el('b', {}, groups[n].length), titles[n])))),
     kinds.map(([k, label]) => {
       const part = list.filter(c => kindOf(c) === k);
-      return part.length ? [el('div', {class:'ghead'}, `${label} · ${part.length}`), el('div', {class:'rlist'}, part.map(cardTile))] : null;
+      return part.length ? [el('div', {class:'ghead'}, `${label} · ${part.length}`), el('div', {class:'rlist'}, part.map(c => cardTile(c, ordered)))] : null;
     }));
 }
 const kindOrder = c => !c.type ? 3 : c.type.includes('Spell') ? 1 : c.type.includes('Trap') ? 2 : 0;
@@ -788,9 +898,10 @@ async function renderAdmin(){
     out.replaceChildren(el('li', {class:'note', style:'padding:8px'}, 'Đang tìm…'));
     try {
       const list = (await apiGet({fname:q, misc:'yes'})).slice(0, 60).map(slim);
+      const pool = list.map(c => S.cards.get(c.id) || c);
       out.replaceChildren(...(list.length ? list.map(c => {
         const inPool = S.allowedSet.has(c.id), cp = copiesOf(c.id);
-        return el('li', {}, el('button', {onclick:() => openDetail(S.cards.get(c.id) || c)},
+        return el('li', {}, el('button', {onclick:() => openDetail(S.cards.get(c.id) || c, pool)},
           el('img', {alt:'', loading:'lazy', ...imgAttrs(c.id)}),
           el('span', {class:'t'}, c.name, el('small', {}, `${c.type} · TCG ${c.tcg || '—'}`)),
           el('span', {class:'status ' + (inPool ? 's' + cp : 's0'), style:'margin:0;font-size:11px'}, inPool ? (cp < 3 ? BAN_TXT[cp].split(' ·')[0] : 'Trong pool') : 'Ngoài pool')));
@@ -860,7 +971,7 @@ function showExport(text){
 
 /* ================= Điều hướng ================= */
 function setTab(t, fromBack){
-  if (!fromBack && t !== S.tab) { if (S.tab === 'search' && t !== 'search') history.pushState({tab:t}, ''); else if (t === 'search' && history.state && history.state.tab) { history.back(); return; } else history.replaceState({tab:t}, ''); }
+  if (useHistory && !fromBack && t !== S.tab) { if (S.tab === 'search' && t !== 'search') history.pushState({tab:t}, ''); else if (t === 'search' && history.state && history.state.tab) { history.back(); return; } else history.replaceState({tab:t}, ''); }
   S.tab = t;
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   ['search', 'banlist', 'rules', 'admin'].forEach(p => $('#page-' + p).classList.toggle('hidden', p !== t));

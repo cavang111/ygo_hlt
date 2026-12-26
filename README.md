@@ -47,7 +47,7 @@ Nếu **không thấy** (đôi khi máy tính bỏ qua thư mục ẩn), làm nh
 ### Bước 6: Cài app lên điện thoại
 1. Trên điện thoại Android, mở trình duyệt và vào:
    `https://github.com/cavang111/ygo_hlt/releases/latest`
-2. Bấm vào file **YGO-Tra-Cuu.apk** để tải về.
+2. Bấm vào file **HLTmemories.apk** để tải về.
 3. Mở file vừa tải. Nếu điện thoại hỏi, cho phép **cài ứng dụng từ nguồn này**.
 4. Nếu Google Play Protect cảnh báo "ứng dụng không xác định", bấm **Vẫn cài đặt** (Install anyway).
    Cảnh báo này xuất hiện vì app không tải từ CH Play, không phải vì app có vấn đề.

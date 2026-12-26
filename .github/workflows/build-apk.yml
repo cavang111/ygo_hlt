@@ -1,0 +1,89 @@
+# Tự động build file APK mỗi khi bạn thay đổi code trên GitHub,
+# hoặc khi bấm "Run workflow" trong tab Actions.
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+    inputs:
+      images:
+        description: 'Đóng gói hình thẻ vào app (offline hoàn toàn, APK nặng hơn)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      IMAGES: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.images) || 'true' }}
+    steps:
+      - name: Lấy code
+        uses: actions/checkout@v4
+
+      - name: Cài Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Cài Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Cài Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Lấy lại hình thẻ đã tải ở lần build trước
+        uses: actions/cache@v4
+        with:
+          path: www/img
+          key: card-images-v1-${{ hashFiles('www/config.json') }}
+          restore-keys: card-images-v1-
+
+      - name: Cài thư viện
+        run: npm ci
+
+      - name: Tải dữ liệu thẻ từ YGOPRODeck
+        run: node scripts/fetch-data.mjs
+
+      - name: Chép app vào project Android
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Đặt tên file APK
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk YGO-Tra-Cuu.apk
+          ls -lh YGO-Tra-Cuu.apk
+
+      - name: Lưu APK (tab Actions)
+        uses: actions/upload-artifact@v4
+        with:
+          name: YGO-Tra-Cuu-apk
+          path: YGO-Tra-Cuu.apk
+
+      - name: Đăng APK lên trang Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.${{ github.run_number }}" YGO-Tra-Cuu.apk \
+            --title "YGO Tra Cứu 1.0.${{ github.run_number }}" \
+            --notes "Tải file YGO-Tra-Cuu.apk bên dưới về điện thoại Android để cài. Hình thẻ đóng gói sẵn: ${{ env.IMAGES }}." \
+            --latest

@@ -1,4 +1,4 @@
-# YGO Tra Cứu
+# HLTmemories
 
 App Android tra cứu thẻ bài theo **card pool và banlist riêng** (Classic 2016 · No Pendulum · No Link).
 Dữ liệu và hình của cả 7.055 lá được đóng gói sẵn trong app, nên **dùng được khi không có internet**.
@@ -46,8 +46,7 @@ Nếu **không thấy** (đôi khi máy tính bỏ qua thư mục ẩn), làm nh
 
 ### Bước 6: Cài app lên điện thoại
 1. Trên điện thoại Android, mở trình duyệt và vào:
-   `https://github.com/TEN-CUA-BAN/ygo-tra-cuu/releases/latest`
-   (thay `TEN-CUA-BAN` bằng username GitHub của bạn).
+   `https://github.com/cavang111/ygo_hlt/releases/latest`
 2. Bấm vào file **YGO-Tra-Cuu.apk** để tải về.
 3. Mở file vừa tải. Nếu điện thoại hỏi, cho phép **cài ứng dụng từ nguồn này**.
 4. Nếu Google Play Protect cảnh báo "ứng dụng không xác định", bấm **Vẫn cài đặt** (Install anyway).
@@ -70,6 +69,14 @@ Gửi link ở bước 1 cho bạn bè để họ tự cài.
 **Sau khi sửa:**
 - Mọi điện thoại đã cài app sẽ **tự nhận banlist mới** khi mở app lúc có mạng. Không cần cài lại.
 - GitHub cũng tự build ra một APK mới, có đóng gói sẵn những lá mới thêm. Cài APK mới thì những lá đó xem được cả khi không có mạng.
+
+## App tự cập nhật (không cần cài lại)
+Mỗi lần mở app lúc có mạng, app tự kiểm tra trên GitHub:
+- **Card pool / banlist** (`www/config.json`): áp dụng ngay.
+- **Giao diện** (`www/app.html`): nếu `www/version.json` có số phiên bản lớn hơn bản đang chạy, app tải bản mới và hiện nút **Cập nhật**.
+  Khi sửa giao diện, nhớ tăng số `version` trong `www/version.json` **và** dòng `<meta name="app-version" ...>` trong `www/app.html` (cùng một số, dạng `NămThángNgàySốThứTự`, ví dụ `2026122801`).
+  Nếu bản mới bị lỗi không mở được, lần mở sau app tự quay về bản cũ.
+- Chỉ những thay đổi phía Android (tên app, icon, quyền…) mới cần cài lại APK.
 
 ## Build bản nhẹ không kèm hình
 Vào tab **Actions** → chọn **Build APK** ở cột bên trái → **Run workflow** → bỏ tích ô *Đóng gói hình thẻ* → **Run workflow**.

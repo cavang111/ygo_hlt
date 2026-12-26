@@ -1,8 +1,14 @@
 {
   "appId": "vn.ygotracuu.app",
-  "appName": "YGO Tra Cứu",
+  "appName": "HLTmemories",
   "webDir": "www",
   "android": {
     "backgroundColor": "#0d1220"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
   }
 }

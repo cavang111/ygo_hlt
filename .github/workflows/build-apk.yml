@@ -73,20 +73,20 @@ jobs:
 
       - name: Đặt tên file APK
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk YGO-Tra-Cuu.apk
-          ls -lh YGO-Tra-Cuu.apk
+          cp android/app/build/outputs/apk/release/app-release.apk HLTmemories.apk
+          ls -lh HLTmemories.apk
 
       - name: Lưu APK (tab Actions)
         uses: actions/upload-artifact@v4
         with:
-          name: YGO-Tra-Cuu-apk
-          path: YGO-Tra-Cuu.apk
+          name: HLTmemories-apk
+          path: HLTmemories.apk
 
       - name: Đăng APK lên trang Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}" YGO-Tra-Cuu.apk \
-            --title "YGO Tra Cứu 1.0.${{ github.run_number }}" \
-            --notes "Tải file YGO-Tra-Cuu.apk bên dưới về điện thoại Android để cài. Hình thẻ đóng gói sẵn: ${{ env.IMAGES }}." \
+          gh release create "v1.0.${{ github.run_number }}" HLTmemories.apk \
+            --title "HLTmemories 1.0.${{ github.run_number }}" \
+            --notes "Tải file HLTmemories.apk bên dưới về điện thoại Android để cài. Hình thẻ đóng gói sẵn: ${{ env.IMAGES }}." \
             --latest

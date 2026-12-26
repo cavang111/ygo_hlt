@@ -28,23 +28,26 @@ jobs:
       IMAGES: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.images) || 'true' }}
     steps:
       - name: Lấy code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Cài Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
 
       - name: Cài Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
           cache: gradle
 
-      - name: Cài Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Chấp nhận giấy phép Android SDK (máy build có sẵn SDK)
+        run: |
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -1)
+          echo "Dùng $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
 
       - name: Lấy lại hình thẻ đã tải ở lần build trước
         uses: actions/cache@v4
@@ -70,20 +73,20 @@ jobs:
 
       - name: Đặt tên file APK
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk YGO-Tra-Cuu.apk
-          ls -lh YGO-Tra-Cuu.apk
+          cp android/app/build/outputs/apk/release/app-release.apk HLTmemories.apk
+          ls -lh HLTmemories.apk
 
       - name: Lưu APK (tab Actions)
         uses: actions/upload-artifact@v4
         with:
-          name: YGO-Tra-Cuu-apk
-          path: YGO-Tra-Cuu.apk
+          name: HLTmemories-apk
+          path: HLTmemories.apk
 
       - name: Đăng APK lên trang Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}" YGO-Tra-Cuu.apk \
-            --title "YGO Tra Cứu 1.0.${{ github.run_number }}" \
-            --notes "Tải file YGO-Tra-Cuu.apk bên dưới về điện thoại Android để cài. Hình thẻ đóng gói sẵn: ${{ env.IMAGES }}." \
+          gh release create "v1.0.${{ github.run_number }}" HLTmemories.apk \
+            --title "HLTmemories 1.0.${{ github.run_number }}" \
+            --notes "Tải file HLTmemories.apk bên dưới về điện thoại Android để cài. Hình thẻ đóng gói sẵn: ${{ env.IMAGES }}." \
             --latest

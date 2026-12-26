@@ -78,6 +78,9 @@ Mỗi lần mở app lúc có mạng, app tự kiểm tra trên GitHub:
   Nếu bản mới bị lỗi không mở được, lần mở sau app tự quay về bản cũ.
 - Chỉ những thay đổi phía Android (tên app, icon, quyền…) mới cần cài lại APK.
 
+## Đổi icon app
+Thay file `resources/icon.jpg` bằng ảnh vuông khác (tối thiểu 512×512), rồi commit. GitHub tự tạo đủ các cỡ icon và màn hình chờ khi build. Đổi icon thì cần cài lại APK.
+
 ## Build bản nhẹ không kèm hình
 Vào tab **Actions** → chọn **Build APK** ở cột bên trái → **Run workflow** → bỏ tích ô *Đóng gói hình thẻ* → **Run workflow**.
 App sẽ nhẹ hơn nhiều, nhưng hình chỉ hiện khi có mạng (hình đã xem sẽ được lưu lại).

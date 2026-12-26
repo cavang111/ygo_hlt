@@ -62,6 +62,11 @@ jobs:
       - name: Tải dữ liệu thẻ từ YGOPRODeck
         run: node scripts/fetch-data.mjs
 
+      - name: Tạo icon và màn hình chờ từ resources/icon.jpg
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
+          python3 tools/make_icons.py
+
       - name: Chép app vào project Android
         run: npx cap sync android
 

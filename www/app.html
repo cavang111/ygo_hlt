@@ -1001,7 +1001,7 @@ async function renderAdmin(){
   if (!S.admin) {
     const inp = el('input', {type:'password', inputmode:'numeric', autocomplete:'off', placeholder:'••••'});
     const go = async () => { if (await sha256(inp.value) === pinHash) { sessionStorage.setItem(LS_ADMIN, pinHash); renderAdmin(); } else { toast('Sai mã PIN'); inp.value = ''; } };
-    inp.onkeydown = e => e.key === 'Enter' && go();
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });   // chỉ chặn phím Enter, không chặn phím Xóa
     fill(page, el('div', {class:'pin'}, el('h2', {style:'margin:0'}, 'Khu vực quản lý'), el('p', {class:'note'}, 'Nhập mã PIN để chỉnh card pool và banlist.'), inp, el('button', {class:'btn gold', onclick:go}, 'Mở khóa')));
     return;
   }
@@ -1025,7 +1025,7 @@ async function renderAdmin(){
       }) : [el('li', {class:'note', style:'padding:8px'}, 'Không có kết quả.')]));
     } catch(e) { out.replaceChildren(el('li', {class:'note', style:'padding:8px'}, 'Lỗi mạng: ' + e.message)); }
   };
-  qIn.onkeydown = e => e.key === 'Enter' && doSearch();
+  qIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });   // chỉ chặn phím Enter, không chặn phím Xóa
 
   // Nhập/xuất
   const fileIn = el('input', {type:'file', accept:'.json,application/json', class:'hidden'});
@@ -1113,7 +1113,7 @@ function sheet(title, ...body){
 function askText(title, value, placeholder, onOk){
   const inp = el('input', {class:'tin', value:value || '', placeholder:placeholder || ''});
   const ok = () => { const v = inp.value.trim(); if (!v) return toast('Chưa nhập tên'); closeModal('#miniSheet'); onOk(v); };
-  inp.onkeydown = e => e.key === 'Enter' && ok();
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } });   // chỉ chặn phím Enter, không chặn phím Xóa
   sheet(title, inp, el('div', {class:'actions'}, el('button', {class:'btn', 'data-close':true}, 'Hủy'), el('button', {class:'btn gold', onclick:ok}, 'Lưu')));
   setTimeout(() => inp.focus(), 50);
 }

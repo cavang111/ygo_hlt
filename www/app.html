@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
-<meta name="app-version" content="2026122704">
+<meta name="app-version" content="2026122801">
 <meta name="description" content="Tra cứu thẻ bài theo card pool và banlist riêng của nhóm">
 <title>HLTmemories</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -258,6 +258,31 @@ table.rules td:first-child{color:var(--mute);width:42%}
 .tcount{text-align:right;font-size:12px;color:var(--mute);margin-top:4px}
 .upd{position:fixed;left:12px;right:12px;bottom:calc(84px + var(--safe-b));z-index:85;display:flex;align-items:center;gap:10px;background:#273152;border:1px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px #000a;max-width:560px;margin:0 auto}
 .upd span{flex:1;font-size:14px}
+
+/* ----- Lối chơi ----- */
+.pfil{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pfil button{background:rgba(13,18,32,.6);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--mute)}
+.pfil button.on{border-color:var(--gold);color:var(--gold2);background:rgba(224,180,76,.14)}
+.pfil .lb{font-size:12px;color:var(--mute);align-self:center;margin-right:2px}
+.pcard{display:flex;align-items:center;gap:12px;width:100%;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;color:var(--text)}
+.pcard img{height:54px;aspect-ratio:421/614;border-radius:4px;object-fit:cover;background:#0a0f1b;flex:none}
+.pcard .pi{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pcard .pi b{font-size:15px}
+.pcard .pi small{color:var(--mute);font-size:12.5px}
+.pcard .hit{color:var(--gold2);font-size:12px}
+.pstars{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.pstars i{font-style:normal;color:var(--gold2)}
+.rt{flex:none;font-size:11.5px;border-radius:999px;padding:3px 8px;border:1px solid}
+.rt.r0{color:#7fdcb0;border-color:#3fb37f66;background:#3fb37f1f}
+.rt.r1{color:#f3d77a;border-color:#e0b44c66;background:#e0b44c1a}
+.rt.r2{color:#ff9a9d;border-color:#e5484d66;background:#e5484d1a}
+.pmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.pmodes div{background:rgba(30,36,54,.6);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--mute)}
+.pmodes div b{display:block;color:var(--gold2);font-size:15px;letter-spacing:1px}
+.phow{background:rgba(30,36,54,.85);border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.55}
+.ptest{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px;color:var(--mute);margin-top:8px}
+.ptest b{color:var(--text);text-align:right}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 </style>
 </head>
 <body>
@@ -289,6 +314,9 @@ table.rules td:first-child{color:var(--mute);width:42%}
     <div class="empty hidden" id="empty">Không có lá nào khớp với điều kiện tìm.</div>
   </section>
 
+  <!-- LỐI CHƠI -->
+  <section id="page-play" class="hidden"></section>
+
   <!-- BANLIST -->
   <section id="page-banlist" class="hidden"></section>
 
@@ -309,6 +337,7 @@ table.rules td:first-child{color:var(--mute);width:42%}
   <button data-tab="search" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Tra cứu</button>
   <button data-tab="cols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11.5c-1-1.6-3.5-1-3.2.9.2 1.3 3.2 3.1 3.2 3.1s3-1.8 3.2-3.1c.3-1.9-2.2-2.5-3.2-.9z"/></svg>Sưu tập</button>
   <button data-tab="decks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="12" height="16" rx="2"/><path d="M5 6v13a2 2 0 0 0 2 2h9"/></svg>Deck</button>
+  <button data-tab="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>Lối chơi</button>
   <button data-tab="banlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>Banlist</button>
   <button data-tab="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg>Luật</button>
 </nav>
@@ -341,6 +370,7 @@ table.rules td:first-child{color:var(--mute);width:42%}
 
 <!-- Trang sửa deck và chọn lá (toàn màn hình) -->
 <div class="dp hidden" id="deckPage"></div>
+<div class="dp hidden" id="playPage"></div>
 <div class="dp hidden" id="pickPage"></div>
 <!-- Chi tiết (toàn màn hình, kiểu Yugipedia) -->
 <div class="dp hidden" id="detailPage"></div>
@@ -983,6 +1013,8 @@ function refreshAll(){
   if (curDeck()) renderDeck();
   if (S.tab === 'rules') renderRules();
   if (S.tab === 'admin') renderAdmin();
+  if (S.tab === 'play') renderPlays();
+  if (!$('#playPage').classList.contains('hidden')) renderPlay();
 }
 
 /* ================= Trang Banlist ================= */
@@ -1613,6 +1645,8 @@ function detailActions(c){
     el('button', {class:'abtn' + (isFav ? ' on' : ''), onclick:() => { toggleInCol(fav.id, c.id); renderDetailIfOpen(); toast(isFav ? 'Đã bỏ khỏi Yêu thích' : 'Đã thêm vào Yêu thích'); }}, isFav ? '♥ Đã thích' : '♡ Yêu thích'),
     el('button', {class:'abtn' + (nCol ? ' on' : ''), onclick:() => colSheet(c.id)}, `📁 Sưu tập${nCol ? ' (' + nCol + ')' : ''}`),
   ];
+  const nPlay = playCountFor(c.id);
+  if (nPlay) btns.push(el('button', {class:'abtn', onclick:() => playsWithCard(c)}, `💡 Lối chơi (${nPlay})`));
   return [el('div', {class:'dp-acts'}, btns), S.allowedSet.has(c.id) ? deckBox(c) : null];
 }
 // Khung "Thêm vào deck" trên trang chi tiết: chọn 0–3 bản cho từng deck (như Yugipedia)
@@ -1651,19 +1685,209 @@ function deckSheet(cardId){
 }
 function renderDetailIfOpen(){ if (!$('#detailPage').classList.contains('hidden')) renderDetail(); if (S.tab === 'cols') renderCols(); }
 
+/* ================= LỐI CHƠI ================= */
+// Dữ liệu: playstyles.json (đóng gói trong app) + bản mới trên GitHub (tự cập nhật như banlist)
+const LS_PLAY = 'ygo_play';
+const PLAY_GROUPS = ['Meta', 'Vui', 'Tộc', 'Hệ', 'Cầu may', 'Hiếm/Độc lạ', 'Burn', 'Kiểm soát', 'Combo', 'Thắng đặc biệt'];
+const RT_TXT = ['Ổn định', 'Khá', 'Thất thường'];
+const MODE_TXT = ['1v1', '2v2', 'Battle Royal'], MODE_SHORT = ['1v1', '2v2', 'BR'];
+S.play = {data:null, q:'', groups:[], mode:-1, rates:[], card:null, open:null, checked:false, idx:null};
+const playBase = () => { const u = S.serverCfg && S.serverCfg.remoteConfigUrl; return u ? u.replace(/config\.json(\?.*)?$/, '') : null; };
+const validPlay = j => !!j && Array.isArray(j.items) && j.items.length > 0 && j.items.every(x => x && x.id && x.n && Array.isArray(x.m));
+const newerPlay = (a, b) => !b || (a && String(a.v || '') > String(b.v || ''));
+async function loadPlays(){
+  if (!S.play.data) {
+    let best = null;
+    const c = readJSON(LS_PLAY); if (validPlay(c)) best = c;
+    try { const r = await fetch('playstyles.json', {cache:'no-cache'}); if (r.ok) { const j = await r.json(); if (validPlay(j) && newerPlay(j, best)) best = j; } } catch(e) {}
+    if (best) { S.play.data = best; S.play.idx = null; }
+    if (S.tab === 'play') renderPlays();
+  }
+  const base = playBase();
+  if (S.play.checked || !base || !navigator.onLine) return;
+  S.play.checked = true;
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(base + 'playstyles.json?t=' + Date.now(), {cache:'no-store', signal:ctl.signal}); clearTimeout(t);
+    if (!r.ok) return;
+    const j = await r.json(); if (!validPlay(j)) return;
+    try { localStorage.setItem(LS_PLAY, JSON.stringify(j)); } catch(e) {}
+    if (!S.play.data || S.play.data.v !== j.v) {
+      S.play.data = j; S.play.idx = null;
+      if (S.tab === 'play') renderPlays();
+      if (!$('#playPage').classList.contains('hidden')) renderPlay();
+    }
+  } catch(e) {}
+}
+function openPlayTab(){ renderPlays(); if (!S.play.data || !S.play.checked) loadPlays(); }
+const playItems = () => (S.play.data && S.play.data.items) || [];
+const playById = id => playItems().find(p => p.id === id);
+// Chỉ mục tìm kiếm: tên, nhóm, kiểu, cách chơi + tên mọi lá trong deck mẫu
+function playIndex(){
+  if (S.play.idx && S.play.idx.n === S.cards.size) return S.play.idx.m;
+  const m = new Map();
+  for (const p of playItems()) {
+    const names = [...p.m, ...(p.x || [])].map(([id]) => { const c = cardOf(id); return c ? c.name : ''; }).filter(Boolean);
+    m.set(p.id, {txt:norm([p.n, p.g, p.k, p.h].join(' ')), names, nnames:names.map(norm), ids:new Set([...p.m, ...(p.x || [])].map(([id]) => id))});
+  }
+  S.play.idx = {n:S.cards.size, m}; return m;
+}
+// Kiểm tra deck mẫu với card pool + banlist hiện tại
+function playIssues(p){
+  const out = [];
+  for (const [id, n] of [...p.m, ...(p.x || [])]) {
+    const c = cardOf(id), name = c ? c.name : '#' + id;
+    if (!S.allowedSet.has(id)) out.push(`${name}: không còn trong card pool`);
+    else { const lim = limitOf(id); if (n > lim) out.push(lim === 0 ? `${name}: đang bị Cấm` : `${name}: deck có ${n} bản, banlist cho ${lim}`); }
+  }
+  return out;
+}
+function filteredPlays(){
+  const P = S.play, idx = playIndex(), q = norm(P.q), toks = q.split(' ').filter(Boolean);
+  let list = playItems().filter(p => {
+    if (P.groups.length && !P.groups.includes(p.g)) return false;
+    if (P.rates.length && !P.rates.includes(p.r)) return false;
+    if (P.mode >= 0 && p.s[P.mode] < 3) return false;
+    const ix = idx.get(p.id);
+    if (P.card && !ix.ids.has(P.card)) return false;
+    p._hit = null;
+    if (!toks.length) return true;
+    if (toks.every(t => ix.txt.includes(t))) return true;
+    const i = ix.nnames.findIndex(n => toks.every(t => n.includes(t)));
+    if (i >= 0) { p._hit = ix.names[i]; return true; }
+    return false;
+  });
+  const score = p => (P.mode >= 0 ? p.s[P.mode] * 10 : p.s[0] + p.s[1] + p.s[2]) - p.r * 4;
+  list.sort((a, b) => {
+    if (toks.length) { const an = norm(a.n).includes(q) ? 0 : 1, bn = norm(b.n).includes(q) ? 0 : 1; if (an !== bn) return an - bn; }
+    return score(b) - score(a) || a.n.localeCompare(b.n);
+  });
+  return list;
+}
+const starsTxt = n => '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
+function playCard(p){
+  const iss = playIssues(p);
+  const thumb = (p.st && p.st[0]) || (p.c && p.c[0]) || (p.m[0] && p.m[0][0]);
+  return el('button', {class:'pcard', onclick:() => openPlay(p.id)},
+    el('img', {alt:'', loading:'lazy', ...imgAttrs(thumb)}),
+    el('span', {class:'pi'}, el('b', {}, p.n), el('small', {}, `${p.g} · ${p.k}`),
+      el('span', {class:'pstars'}, MODE_SHORT.map((m, i) => [i ? ' · ' : '', m + ' ', el('i', {}, '★'.repeat(p.s[i]))])),
+      p._hit ? el('span', {class:'hit'}, 'Có lá: ' + p._hit) : null,
+      iss.length ? el('span', {class:'hit', style:'color:#ff9a9d'}, `⚠ ${iss.length} lá không hợp lệ với banlist hiện tại`) : null),
+    el('span', {class:'rt r' + p.r}, RT_TXT[p.r]));
+}
+function renderPlays(){
+  const page = $('#page-play'), P = S.play;
+  if (!P.data) return fill(page, el('div', {class:'empty'}, navigator.onLine ? 'Đang tải danh sách lối chơi…' : 'Chưa có dữ liệu lối chơi. Mở app khi có mạng một lần để tải về.'));
+  if (!page._built) {
+    const q = el('input', {class:'tin', id:'playQ', type:'search', placeholder:'Tìm lối chơi, cách chơi hoặc tên lá…', autocomplete:'off', enterkeyhint:'search', value:P.q});
+    let t; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { P.q = q.value; renderPlayList(); }, 160); });
+    const clr = el('button', {class:'clr', 'aria-label':'Xóa', onclick:() => { q.value = ''; P.q = ''; P.card = null; renderPlays(); q.focus(); }}, '×');
+    fill(page,
+      el('div', {class:'section'},
+        el('h2', {}, 'Lối chơi', el('span', {class:'count', id:'playCount'})),
+        el('p', {}, 'Các lối chơi đề xuất cho format của nhóm, đã kiểm tra với card pool và banlist. Gõ tên lá (ví dụ Stardust Dragon) để tìm lối chơi có dùng lá đó.'),
+        el('div', {class:'tinw'}, q, clr),
+        el('div', {id:'playFil'})),
+      el('div', {class:'dlist', id:'playList'}));
+    page._built = true;
+  }
+  renderPlayFilters(); renderPlayList();
+}
+function renderPlayFilters(){
+  const P = S.play, tog = (arr, v) => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); renderPlays(); };
+  const have = new Set(playItems().map(p => p.g));
+  const card = P.card && cardOf(P.card);
+  fill($('#playFil'),
+    card ? el('div', {class:'pfil'}, el('button', {class:'on', onclick:() => { P.card = null; renderPlays(); }}, 'Có lá: ' + card.name + ' ✕')) : null,
+    el('div', {class:'pfil'}, el('span', {class:'lb'}, 'Nhóm'), PLAY_GROUPS.filter(g => have.has(g)).map(g => el('button', {class:P.groups.includes(g) ? 'on' : '', onclick:() => tog(P.groups, g)}, g))),
+    el('div', {class:'pfil'}, el('span', {class:'lb'}, 'Hợp với'), [-1, 0, 1, 2].map(m => el('button', {class:P.mode === m ? 'on' : '', onclick:() => { P.mode = m; renderPlays(); }}, m < 0 ? 'Mọi chế độ' : MODE_TXT[m]))),
+    el('div', {class:'pfil'}, el('span', {class:'lb'}, 'Độ ổn định'), [0, 1, 2].map(r => el('button', {class:P.rates.includes(r) ? 'on' : '', onclick:() => tog(P.rates, r)}, RT_TXT[r]))));
+}
+function renderPlayList(){
+  const list = filteredPlays();
+  $('#playCount').textContent = `${list.length} / ${playItems().length} lối chơi`;
+  fill($('#playList'), list.length ? list.map(playCard) : el('div', {class:'empty'}, 'Không có lối chơi nào khớp. Thử bỏ bớt bộ lọc.'));
+}
+/* ----- Trang chi tiết một lối chơi ----- */
+function openPlay(id){
+  S.play.open = id; renderPlay();
+  if ($('#playPage').classList.contains('hidden')) show('#playPage');
+  const b = $('#playPage .dp-body'); if (b) b.scrollTop = 0;
+}
+function playDeckIds(p){
+  const take = (arr, removed) => { const out = []; for (const [id, n] of arr) { const k = Math.min(n, limitOf(id)); for (let i = 0; i < k; i++) out.push(id); if (k < n) removed.push(id); } return out; };
+  const removed = [];
+  return {main:take(p.m, removed), extra:take(p.x || [], removed), removed};
+}
+function createFromPlay(p){
+  const {main, extra, removed} = playDeckIds(p);
+  const d = newDeck(p.n, main, extra, []);
+  closeModal('#playPage');
+  setTimeout(() => {
+    setTab('decks'); openDeck(d.id);
+    toast(removed.length ? `Đã tạo deck. Bỏ ${removed.length} lá không hợp lệ với banlist hiện tại.` : 'Đã tạo deck từ mẫu — chỉnh tiếp tùy ý');
+  }, 120);
+}
+function renderPlay(){
+  const p = playById(S.play.open); if (!p) return;
+  const iss = playIssues(p);
+  const tiles = arr => {
+    const items = arr.map(([id, n]) => ({c:cardOf(id), n})).filter(x => x.c);
+    const cards = sortCards(items.map(x => x.c)), cnt = new Map(items.map(x => [x.c.id, x.n]));
+    return el('div', {class:'rlist'}, cards.map(c => cardTile(c, cards, {count:cnt.get(c.id), noPlus:true})));
+  };
+  const nMain = p.m.reduce((t, [, n]) => t + n, 0), nEx = (p.x || []).reduce((t, [, n]) => t + n, 0);
+  const st = (p.st || []).map(cardOf).filter(Boolean);
+  const tool = (ico, label, fn) => { const b = el('button', {class:'ib', 'aria-label':label, title:label, onclick:fn}); b.innerHTML = ico; return b; };
+  const t = p.t || [];
+  fill($('#playPage'),
+    el('div', {class:'dp-bar'}, tool(ICO_BACK, 'Quay lại', () => closeModal('#playPage')),
+      el('h2', {style:'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}, p.n)),
+    el('div', {class:'dp-body'}, el('div', {class:'dp-inner', style:'padding-bottom:40px'},
+      el('div', {style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap'}, el('span', {class:'chip'}, p.g), el('span', {class:'chip'}, p.k), el('span', {class:'rt r' + p.r}, RT_TXT[p.r])),
+      el('div', {class:'pmodes'}, MODE_TXT.map((m, i) => el('div', {}, el('b', {}, starsTxt(p.s[i])), m))),
+      el('div', {class:'phow'}, p.h),
+      iss.length ? el('div', {class:'vbox bad', style:'margin-top:10px'}, el('b', {}, `⚠ Banlist hiện tại làm deck mẫu không hợp lệ (${iss.length})`), el('ul', {}, iss.slice(0, 10).map(e => el('li', {}, e))), el('div', {class:'note'}, 'Khi tạo deck từ mẫu, app tự bỏ bớt các lá này để deck hợp lệ.')) : el('div', {class:'vbox ok', style:'margin-top:10px'}, '✓ Deck mẫu hợp lệ với card pool và banlist hiện tại'),
+      el('div', {class:'pbtns'},
+        el('button', {class:'btn gold', onclick:() => createFromPlay(p)}, '＋ Tạo deck từ mẫu'),
+        el('button', {class:'btn', onclick:() => { const {main, extra} = playDeckIds(p); exportText(p.id + '.ydk', toYdk({main, extra, side:[]}), 'Dán vào YGOPRODeck / EDOPro để thử.'); }}, 'Xuất .ydk')),
+      t.length ? el('div', {class:'section', style:'margin-top:4px'}, el('h2', {}, 'Kết quả test'),
+        el('p', {}, 'Bốc thử 40.000 tay 6 lá trên máy (người đi trước được bốc).'),
+        el('div', {class:'ptest'},
+          el('span', {}, 'Tay có lá mở đầu'), el('b', {}, t[0] + '%'),
+          el('span', {}, 'Tay có ≥2 lá của bộ chính'), el('b', {}, t[1] + '%'),
+          el('span', {}, 'Tay không có lá nào của bộ chính'), el('b', {}, t[2] + '%'),
+          t.length > 4 ? [el('span', {}, 'Ghép đủ điều kiện chính: lượt 1 / lượt 3'), el('b', {}, `${t[3]}% / ${t[4]}%`)] : null)) : null,
+      st.length ? [el('div', {class:'dsec'}, 'Lá mở đầu'), el('div', {class:'rlist'}, st.map(c => cardTile(c, st, {noPlus:true})))] : null,
+      el('div', {class:'dsec'}, `Main – ${nMain}`), tiles(p.m),
+      nEx ? [el('div', {class:'dsec'}, `Extra – ${nEx}`), tiles(p.x)] : null,
+      el('p', {class:'note', style:'text-align:center;margin-top:16px'}, 'Chạm vào một lá để xem chi tiết. Deck mẫu là điểm khởi đầu — tạo deck rồi chỉnh theo bài bạn có.'))));
+}
+// Từ trang chi tiết thẻ: xem các lối chơi có dùng lá này
+function playsWithCard(c){
+  S.play.card = c.id; S.play.q = '';
+  const q = $('#playQ'); if (q) q.value = '';
+  const open = anyOpen(); open.forEach(o => hide('#' + o.id));
+  if (useHistory && history.state && history.state.modal) history.replaceState({tab:S.tab}, '');
+  setTab('play');
+}
+const playCountFor = id => { if (!S.play.data) return 0; const idx = playIndex(); let n = 0; for (const v of idx.values()) if (v.ids.has(id)) n++; return n; };
+
 /* ================= Điều hướng ================= */
 function setTab(t, fromBack){
   if (useHistory && !fromBack && t !== S.tab) { if (S.tab === 'search' && t !== 'search') history.pushState({tab:t}, ''); else if (t === 'search' && history.state && history.state.tab) { history.back(); return; } else history.replaceState({tab:t}, ''); }
   if (S.addMode && t !== 'search') { S.addMode = null; S.deckOpen = null; $('#addBar').classList.add('hidden'); }
   S.tab = t;
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  ['search', 'cols', 'decks', 'banlist', 'rules', 'admin'].forEach(p => $('#page-' + p).classList.toggle('hidden', p !== t));
+  ['search', 'cols', 'decks', 'play', 'banlist', 'rules', 'admin'].forEach(p => $('#page-' + p).classList.toggle('hidden', p !== t));
   $('#searchWrap').classList.toggle('hidden', t !== 'search');
   if (t === 'banlist') renderBanlist();
   if (t === 'cols') renderCols();
   if (t === 'decks') renderDecks();
   if (t === 'rules') renderRules();
   if (t === 'admin') renderAdmin();
+  if (t === 'play') openPlayTab();
   window.scrollTo(0, 0);
 }
 document.querySelector('nav.tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); };
@@ -1685,6 +1909,7 @@ async function boot(){
     try { localStorage.removeItem('ota_booting'); } catch(e) {}   // khởi động thành công
     checkRemoteConfig();
     checkAppUpdate();
+    loadPlays();
   } catch(e) {
     try { localStorage.removeItem('ota_booting'); } catch(e2) {}
     console.error(e);

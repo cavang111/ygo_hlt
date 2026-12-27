@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
-<meta name="app-version" content="2026122703">
+<meta name="app-version" content="2026122704">
 <meta name="description" content="Tra cứu thẻ bài theo card pool và banlist riêng của nhóm">
 <title>HLTmemories</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -219,6 +219,24 @@ table.rules td:first-child{color:var(--mute);width:42%}
 .rc .cnt{position:absolute;left:-4px;top:-3px;min-width:24px;height:24px;border-radius:12px;background:#2b6fc0;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px #000a;padding:0 5px}
 .rc .plus{flex:none;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#1a1405;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:2px;box-shadow:0 2px 6px #0008}
 .rc .plus:active{transform:scale(.92)}
+.rc .plus.n{background:#2b6fc0;color:#fff;font-size:19px;font-weight:800;border:2px solid #fff}
+.qty{display:flex;gap:7px;align-items:center}
+.rc .qty{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:3;background:rgba(10,14,24,.97);border:1px solid var(--line);border-radius:999px;padding:5px 6px;box-shadow:0 4px 14px #000c}
+.qty .q{width:40px;height:40px;border-radius:50%;background:#f2f2f2;color:#111;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+.qty .q.on{background:#2b6fc0;color:#fff;box-shadow:0 0 0 2px #fff inset}
+.qty .q.dis{opacity:.28}
+.qty .q:active{transform:scale(.9)}
+.dkbox{border:1px solid var(--line);background:rgba(20,26,40,.85);border-radius:16px;padding:10px 12px;margin:12px 0 4px}
+.dkbox .dkh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.dkbox .dkh b{font-size:14px;color:var(--mute);font-weight:600}
+.dkrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #ffffff10}
+.dkrow:first-of-type{border-top:0}
+.dkrow .dkn{flex:1;min-width:0;background:none;border:0;color:var(--text);text-align:left;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 0}
+.dkrow .dkn small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.dkrow .qty .q{width:36px;height:36px;font-size:16px}
+.dkmore{width:100%;background:none;border:0;color:var(--gold2);padding:8px 0 2px;font-size:14px}
+.qbig{justify-content:center;margin:10px 0 14px}
+.qbig .q{width:54px;height:54px;font-size:21px}
 .addbar{max-width:900px;margin:8px auto 0;background:rgba(224,180,76,.1);border:1px solid #e0b44c66;border-radius:12px;padding:8px 10px}
 .addbar .ab1{display:flex;align-items:center;gap:8px}
 .addbar .ab1 b{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -701,10 +719,20 @@ function cardTile(c, list, opts = {}){
     el('span', {class:'info'}, el('span', {class:'nm'}, c.name), el('span', {class:'sub'}, subLine(c))),
     lv);
   if (d && !opts.noPlus && S.allowedSet.has(c.id)) {
-    row.append(el('span', {class:'plus', role:'button', 'aria-label':'Thêm vào deck', onclick:e => {
+    const z = realZone(c, S.addZone), zc = zoneCount(d, c.id, z);
+    const plus = el('span', {class:'plus' + (zc ? ' n' : ''), role:'button', 'aria-label':'Chọn số bản', onclick:e => {
       e.stopPropagation();
-      if (addToDeck(d, c.id, S.addZone === 'side' ? 'side' : 'auto')) { row.replaceWith(cardTile(c, list, opts)); updateAddBar(); renderDeck(); }
-    }}, '＋'));
+      if (row.querySelector('.qty')) return closeQty();
+      // Chưa có bản nào → thêm 1 bản ngay, rồi mở bảng 0–3 để chọn tiếp
+      if (!zoneCount(d, c.id, z)) { if (!addToDeck(d, c.id, z)) return; rememberDeck(d); refreshDeckViews(); }
+      openQty();
+    }}, zc || '＋');
+    const openQty = () => {
+      const q = qtyPicker(d, c, z, () => { q._close(); });
+      q._close = () => { q.remove(); const n = zoneCount(d, c.id, z); plus.textContent = n || '＋'; plus.classList.toggle('n', !!n); };
+      closeQty(q); row.append(q);
+    };
+    row.append(plus);
   }
   return row;
 }
@@ -1295,6 +1323,39 @@ function addToDeck(d, id, zone){
 }
 function removeFromDeck(d, id, zone){ const i = d[zone].lastIndexOf(id); if (i >= 0) { d[zone].splice(i, 1); d.updated = Date.now(); saveDecks(); } }
 const ZONE_TXT = {main:'Main Deck', extra:'Extra Deck', side:'Side Deck'};
+/* ----- Chọn số bản 0–3 (giống Yugipedia) ----- */
+function realZone(c, z){ return z === 'side' ? 'side' : (c && isExtra(c) ? 'extra' : 'main'); }
+function zoneCount(d, id, z){ return d[z].filter(x => x === id).length; }
+function maxInZone(d, id, z){ return Math.max(0, limitOf(id) - (copiesInDeck(d, id) - zoneCount(d, id, z))); }
+// Đặt đúng n bản của lá trong khu z (main/extra/side). Trả về số bản thực có sau khi đặt.
+function setCount(d, id, z, n){
+  let cur = zoneCount(d, id, z);
+  while (cur > n) { removeFromDeck(d, id, z); cur--; }
+  while (cur < n && addToDeck(d, id, z)) cur++;
+  rememberDeck(d);
+  return cur;
+}
+function rememberDeck(d){ S.lastDeck = d.id; try { localStorage.setItem('ygo_lastdeck', d.id); } catch (e) {} }
+// Hàng nút 0 1 2 3. onPick(n) được gọi sau khi đã đặt số bản.
+function qtyPicker(d, c, z, onPick, cls = ''){
+  const lim = limitOf(c.id), cur = zoneCount(d, c.id, z), max = maxInZone(d, c.id, z);
+  return el('div', {class:'qty ' + cls, onclick:e => e.stopPropagation()}, [0, 1, 2, 3].map(n => {
+    const dis = n > max;
+    return el('span', {class:'q' + (n === cur ? ' on' : '') + (dis ? ' dis' : ''), role:'button', 'aria-label':n + ' bản', onclick:e => {
+      e.stopPropagation();
+      if (dis) return toast(lim === 0 ? 'Lá này bị Cấm' : n > lim ? `Banlist chỉ cho ${lim} bản` : `Deck đã có ${copiesInDeck(d, c.id) - cur} bản ở khu khác (tối đa ${lim})`);
+      const got = setCount(d, c.id, z, n);
+      refreshDeckViews();
+      onPick && onPick(got);
+    }}, n);
+  }));
+}
+function refreshDeckViews(){
+  if (S.deckOpen && !$('#deckPage').classList.contains('hidden')) renderDeck();
+  renderDecks(); if (S.addMode) updateAddBar();
+}
+function closeQty(except){ document.querySelectorAll('.rc .qty').forEach(q => { if (q !== except && q._close) q._close(); }); }
+document.addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('.qty, .plus')) closeQty(); }, true);
 
 /* ---------- Kiểm tra deck theo luật ---------- */
 // Luật riêng khai báo trong config.json → "deckRules": [{ "name": "...", "match": {...}, "max": n, "min": n, "zones": ["main","extra","side"] }]
@@ -1396,7 +1457,7 @@ function renderDeck(){
     el('div', {class:'dp-body'}, el('div', {class:'dp-inner', style:'padding-bottom:80px'},
       el('div', {class:'vbox ' + (v.ok ? 'ok' : 'bad')}, v.ok ? '✓ Deck hợp lệ theo luật của nhóm' : [el('b', {}, `⚠ Chưa hợp lệ (${v.err.length})`), el('ul', {}, v.err.slice(0, 12).map(e => el('li', {}, e)))]),
       section('main'), section('extra'), section('side'),
-      !d.main.length && !d.extra.length && !d.side.length ? el('div', {class:'empty'}, 'Bấm nút ＋ để thêm lá vào deck này.') : el('p', {class:'note', style:'text-align:center;margin-top:16px'}, 'Chạm vào một lá để thêm/bớt bản, chuyển sang Side hoặc xem chi tiết.'))),
+      !d.main.length && !d.extra.length && !d.side.length ? el('div', {class:'empty'}, 'Bấm nút ＋ để thêm lá vào deck này.') : el('p', {class:'note', style:'text-align:center;margin-top:16px'}, 'Chạm vào một lá để chọn số bản (0 = bỏ khỏi deck), chuyển sang Side hoặc xem chi tiết.'))),
     el('button', {class:'fab', 'aria-label':'Thêm lá', onclick:startAddMode}, '＋'));
 }
 /* ----- Chế độ thêm lá (ngay trên màn hình Tra cứu, như Yugipedia) ----- */
@@ -1472,16 +1533,14 @@ function testHand(d){
   render();
 }
 function thumbMenu(d, c, z){
-  const n = copiesInDeck(d, c.id), lim = limitOf(c.id), other = z === 'side' ? (isExtra(c) ? 'extra' : 'main') : 'side';
-  const act = (fn) => () => { fn(); renderDeck(); renderDecks(); thumbMenu(d, c, z); };
+  const lim = limitOf(c.id), other = z === 'side' ? (isExtra(c) ? 'extra' : 'main') : 'side';
   sheet(c.name,
-    el('p', {class:'note'}, `${ZONE_TXT[z]}: ${d[z].filter(x => x === c.id).length} bản · cả deck: ${n}/${lim}`),
+    el('p', {class:'note', style:'text-align:center'}, `Số bản trong ${ZONE_TXT[z]} · cả deck tối đa ${lim} (chọn 0 = bỏ khỏi deck)`),
+    qtyPicker(d, c, z, () => closeModal('#miniSheet'), 'qbig'),
     el('div', {class:'mgrid'},
-      el('button', {class:'btn', onclick:act(() => addToDeck(d, c.id, z))}, '＋1 bản'),
-      el('button', {class:'btn', onclick:act(() => removeFromDeck(d, c.id, z))}, '−1 bản'),
-      el('button', {class:'btn', onclick:act(() => { removeFromDeck(d, c.id, z); if (!addToDeck(d, c.id, other)) d[z].push(c.id), saveDecks(); })}, z === 'side' ? '→ Đưa lên ' + (other === 'extra' ? 'Extra' : 'Main') : '→ Chuyển xuống Side'),
+      el('button', {class:'btn', onclick:() => { if (!zoneCount(d, c.id, z)) return; removeFromDeck(d, c.id, z); if (!addToDeck(d, c.id, other)) { d[z].push(c.id); saveDecks(); } refreshDeckViews(); closeModal('#miniSheet'); }}, z === 'side' ? '→ Đưa 1 bản lên ' + (other === 'extra' ? 'Extra' : 'Main') : '→ Chuyển 1 bản xuống Side'),
       el('button', {class:'btn', onclick:() => { closeModal('#miniSheet'); if (cardOf(c.id)) openDetail(cardOf(c.id), sortCards([...new Set(d[z])].map(cardOf).filter(Boolean))); }}, 'Xem chi tiết')),
-    el('div', {class:'actions'}, el('button', {class:'btn danger', onclick:() => { d[z] = d[z].filter(x => x !== c.id); saveDecks(); closeModal('#miniSheet'); renderDeck(); renderDecks(); }}, 'Bỏ hết khỏi ' + ZONE_TXT[z]), el('button', {class:'btn gold', 'data-close':true}, 'Xong')));
+    el('div', {class:'actions'}, el('button', {class:'btn gold', 'data-close':true}, 'Xong')));
 }
 
 /* ---------- Trang chọn lá để thêm vào deck ---------- */
@@ -1554,14 +1613,35 @@ function detailActions(c){
     el('button', {class:'abtn' + (isFav ? ' on' : ''), onclick:() => { toggleInCol(fav.id, c.id); renderDetailIfOpen(); toast(isFav ? 'Đã bỏ khỏi Yêu thích' : 'Đã thêm vào Yêu thích'); }}, isFav ? '♥ Đã thích' : '♡ Yêu thích'),
     el('button', {class:'abtn' + (nCol ? ' on' : ''), onclick:() => colSheet(c.id)}, `📁 Sưu tập${nCol ? ' (' + nCol + ')' : ''}`),
   ];
-  if (S.allowedSet.has(c.id)) {
-    if (d) {
-      const n = copiesInDeck(d, c.id);
-      btns.push(el('button', {class:'abtn gold', onclick:() => { if (addToDeck(d, c.id, 'auto')) { renderDeck(); renderDecks(); renderDetailIfOpen(); updateAddBar(); toast('Đã thêm vào ' + d.name); } }}, `＋ ${isExtra(c) ? 'Extra' : 'Main'} (${n}/${limitOf(c.id)})`),
-        el('button', {class:'abtn', onclick:() => { if (addToDeck(d, c.id, 'side')) { renderDeck(); renderDecks(); renderDetailIfOpen(); updateAddBar(); toast('Đã thêm vào Side'); } }}, '＋ Side'));
-    } else btns.push(el('button', {class:'abtn', onclick:() => deckSheet(c.id)}, '＋ Vào deck'));
+  return [el('div', {class:'dp-acts'}, btns), S.allowedSet.has(c.id) ? deckBox(c) : null];
+}
+// Khung "Thêm vào deck" trên trang chi tiết: chọn 0–3 bản cho từng deck (như Yugipedia)
+S.detExpand = false;
+try { S.lastDeck = localStorage.getItem('ygo_lastdeck'); } catch (e) {}
+function primaryDeck(){
+  return (S.addMode && curDeck()) || curDeck() || deckById(S.lastDeck) || store.decks[0] || null;
+}
+function deckBox(c){
+  const box = el('div', {class:'dkbox'});
+  const redraw = () => box.replaceWith(deckBox(c));
+  const lim = limitOf(c.id), zKey = S.addZone === 'side' ? 'side' : 'main', z = realZone(c, zKey);
+  const seg = el('div', {class:'seg'}, [['main', isExtra(c) ? 'Extra' : 'Main'], ['side', 'Side']].map(([k, t]) =>
+    el('button', {class:zKey === k ? 'on' : '', onclick:() => { S.addZone = k; if (S.addMode) renderAddBar(); redraw(); }}, t)));
+  const head = el('div', {class:'dkh'}, el('b', {}, 'Thêm vào deck'), seg);
+  if (!store.decks.length) {
+    fill(box, head, el('button', {class:'btn gold', style:'width:100%', onclick:() => askText('Deck mới', '', '', name => { const d = newDeck(name); setCount(d, c.id, z, 1); renderDecks(); toast('Đã tạo deck và thêm 1 bản'); redraw(); })}, '＋ Tạo deck mới'));
+    return box;
   }
-  return el('div', {class:'dp-acts'}, btns);
+  if (lim === 0) { fill(box, head, el('p', {class:'note', style:'margin:4px 0'}, 'Lá này bị Cấm — không thêm vào deck được.')); return box; }
+  const p = primaryDeck();
+  const row = d => el('div', {class:'dkrow'},
+    el('button', {class:'dkn', onclick:() => { rememberDeck(d); S.detExpand = false; redraw(); }}, d.name, el('small', {}, `Main ${d.main.length} · Extra ${d.extra.length} · Side ${d.side.length}`)),
+    qtyPicker(d, c, z, () => redraw()));
+  const others = store.decks.filter(d => d !== p);
+  fill(box, head, row(p),
+    S.detExpand ? [others.map(row), el('button', {class:'dkmore', onclick:() => askText('Deck mới', '', '', name => { const d = newDeck(name); setCount(d, c.id, z, 1); renderDecks(); toast('Đã tạo deck và thêm 1 bản'); redraw(); })}, '＋ Deck mới')] : null,
+    el('button', {class:'dkmore', onclick:() => { S.detExpand = !S.detExpand; redraw(); }}, S.detExpand ? '▲ Thu gọn' : others.length ? `▼ Các deck khác (${others.length}) · ＋ Deck mới` : '▼ ＋ Deck mới'));
+  return box;
 }
 function deckSheet(cardId){
   sheet('Thêm vào deck',

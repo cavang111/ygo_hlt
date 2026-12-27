@@ -63,6 +63,7 @@ def main():
     src = load_source()
     bg = edge_color(src)
     os.makedirs(WEB, exist_ok=True)
+    src.resize((180, 180), Image.LANCZOS).save(os.path.join(WEB, 'apple-touch-icon.png'))   # iPhone
     masked(src, 192, 'rounded').save(os.path.join(WEB, 'icon-192.png'))
     masked(src, 512, 'rounded').save(os.path.join(WEB, 'icon-512.png'))
     full = Image.new('RGB', (512, 512), bg)

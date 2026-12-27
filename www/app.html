@@ -867,7 +867,25 @@ function renderRules(){
       el('table', {class:'rules'}, el('tbody', {}, S.cfg.rules.map(([a, b]) => el('tr', {}, el('td', {}, a), el('td', {}, b)))))) : null,
     el('div', {class:'section'}, el('h2', {}, 'Dữ liệu'),
       el('p', {}, `Đã lưu ${S.pool.length.toLocaleString('vi-VN')} lá trên máy. Hình và nội dung thẻ lấy từ YGOPRODeck; nội dung hiệu ứng là bản tiếng Anh hiện hành (có thể khác card text năm 2016).`),
-      el('div', {class:'row'}, el('button', {class:'btn sm', onclick:async () => { await syncCards(true); refreshAll(); toast('Đã tải lại dữ liệu'); }}, 'Tải lại dữ liệu thẻ'))));
+      el('div', {class:'row'}, el('button', {class:'btn sm', onclick:async () => { await syncCards(true); refreshAll(); toast('Đã tải lại dữ liệu'); }}, 'Tải lại dữ liệu thẻ'),
+        !IS_NATIVE && S.bundle && S.bundle.images ? el('button', {class:'btn sm gold', onclick:e => downloadAllImages(e.currentTarget)}, 'Tải hết hình để xem offline') : null),
+      !IS_NATIVE && S.bundle && S.bundle.images ? el('p', {}, 'Trên iPhone/web: hình chỉ được lưu khi bạn xem. Bấm nút trên (dùng Wi-Fi, khoảng 100 MB) để lưu hết, xem được cả khi không có mạng.') : null));
+}
+// Bản web/iPhone: tải trước toàn bộ hình thẻ vào bộ nhớ của app
+async function downloadAllImages(btn){
+  if (!('caches' in window)) return toast('Trình duyệt không hỗ trợ lưu offline');
+  const ids = [...S.bundleIds]; let done = 0, i = 0;
+  btn.disabled = true;
+  const worker = async () => {
+    while (i < ids.length) {
+      const id = ids[i++];
+      try { await fetch(LOCAL(id)); } catch(e) {}
+      if (++done % 50 === 0 || done === ids.length) btn.textContent = `Đang tải hình… ${done}/${ids.length}`;
+    }
+  };
+  await Promise.all(Array.from({length:6}, worker));
+  btn.textContent = 'Đã lưu hết hình ✓';
+  toast('Đã lưu toàn bộ hình — xem được khi không có mạng');
 }
 
 /* ================= Trang Quản lý ================= */

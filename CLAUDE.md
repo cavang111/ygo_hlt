@@ -3,8 +3,8 @@
 File này để Claude Code nắm bối cảnh dự án. Người dùng **không biết code** và trao đổi bằng **tiếng Việt**: trả lời tiếng Việt, giải thích đơn giản, tự làm các bước kỹ thuật thay vì bắt họ làm.
 
 ## Dự án là gì
-App tra cứu thẻ bài Yu-Gi-Oh! cho một nhóm bạn, theo **format tự chế "Classic 2016 · No Pendulum · No Link"**:
-card pool 7.055 lá (TCG ≤ 01/03/2016, bỏ Pendulum/Link) + banlist riêng (0/1/2/3 bản).
+App tra cứu thẻ bài Yu-Gi-Oh! cho một nhóm bạn, theo **format tự chế "Classic 2014 · No Pendulum · No Link"** (đổi từ Classic 2016 ngày 27/12/2026):
+card pool 6.379 lá: lá TCG trước 11/07/2014 + support (đến 01/03/2016) của tộc bài đã có trước ARC-V (theo trường archetype của YGOPRODeck; đã loại Odd-Eyes, Speedroid, Pendulum Magician, Skilled Magician, các họ tên chung Greed/Hole/Solemn/Anti) + Number S39: Utopia the Lightning; banlist TCG 14/07/2014. Vẫn bỏ Pendulum/Link.
 - Repo: `cavang111/ygo_hlt` (public, nhánh `main`)
 - Android APK: https://github.com/cavang111/ygo_hlt/releases/latest (file `HLTmemories.apk`, ~188 MB)
 - Bản web / iPhone / Android-không-cần-APK: https://cavang111.github.io/ygo_hlt/ (Safari/Chrome → Thêm vào màn hình chính)

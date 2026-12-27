@@ -1,6 +1,6 @@
 # HLTmemories
 
-App tra cứu bài và build deck Yu-Gi-Oh! cho nhóm, theo format **Classic 2016 · No Pendulum · No Link**.
+App tra cứu bài và build deck Yu-Gi-Oh! cho nhóm, theo format **Classic 2014 · No Pendulum · No Link** (lá trước thời ARC-V + support của các tộc bài cũ ra đến 01/03/2016, banlist TCG 7/2014).
 Có sẵn card pool 7.055 lá và banlist riêng của nhóm. App dùng được khi không có mạng và tự cập nhật.
 
 ---
@@ -64,7 +64,7 @@ Có sẵn card pool 7.055 lá và banlist riêng của nhóm. App dùng được
 - **Máy báo "định dạng tập tin không được hỗ trợ":** bạn đã tải nhầm "Source code" hoặc đã giải nén. Làm lại theo phần *Cài file APK*, hoặc dùng cách *không cần tải file*.
 - **Không thấy banlist mới:** mở app lúc có mạng. Sau khi admin cập nhật, có thể mất khoảng 5 phút.
 - **Bộ sưu tập và deck lưu ở đâu?** Trên chính máy của bạn. Muốn chuyển sang máy khác thì dùng **Chia sẻ** để lấy mã rồi nhập ở máy kia.
-- **Nội dung hiệu ứng** là bản tiếng Anh hiện hành của YGOPRODeck, có thể khác card text năm 2016.
+- **Nội dung hiệu ứng** là bản tiếng Anh hiện hành của YGOPRODeck, có thể khác card text thời đó.
 
 ---
 

@@ -15,6 +15,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: build-apk
@@ -67,6 +69,11 @@ jobs:
           python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
           python3 tools/make_icons.py
 
+      - name: Đóng gói bản web / iPhone
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+
       - name: Chép app vào project Android
         run: npx cap sync android
 
@@ -95,3 +102,16 @@ jobs:
             --title "HLTmemories 1.0.${{ github.run_number }}" \
             --notes "Tải file HLTmemories.apk bên dưới về điện thoại Android để cài. Hình thẻ đóng gói sẵn: ${{ env.IMAGES }}." \
             --latest
+
+  # Bản web / iPhone: https://<tên>.github.io/<repo>/ (Safari → Chia sẻ → Thêm vào MH chính)
+  # Cần bật một lần: Settings → Pages → Source: GitHub Actions
+  ios-web:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Phát hành bản web / iPhone
+        id: deploy
+        uses: actions/deploy-pages@v4

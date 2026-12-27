@@ -22,6 +22,8 @@ www/app.html     TOÀN BỘ giao diện + logic (1 file HTML/CSS/JS thuần, kh�
                  (khu Quản lý/PIN mở từ tab Luật). Hàm lọc dùng chung: filterCards(list, query, filter).
                  Bộ sưu tập & deck lưu localStorage (ygo_cols, ygo_decks) — chỉ passcode.
                  Deck: {id,name,main[],extra[],side[]} (mảng passcode, lặp = nhiều bản); validateDeck(d) → {ok, err[]}.
+                 Thêm lá kiểu Yugipedia: S.addMode (deck id) → tab Tra cứu hiện #addBar (Main/Side, nguồn = bộ sưu tập),
+                 nút ＋ trên từng lá (cardTile opts). Trang deck: danh sách theo Main/Extra/Side + FAB ＋ + thanh công cụ.
                  Xuất/nhập .ydk (toYdk/parseYdk); mã chia sẻ "HLT1.C.<base64url JSON>" / "HLT1.D.…" (makeCode/parseCode).
                  Trang Chi tiết toàn màn hình, vuốt trái/phải sang lá khác, nút Back Android (plugin @capacitor/app).
                  Giữ <meta name="app-version"> (chỉ còn dùng cho loader đời cũ).

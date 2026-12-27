@@ -38,13 +38,17 @@ Có sẵn card pool 7.055 lá và banlist riêng của nhóm. App dùng được
 - Ở trang chi tiết lá: **♡ Yêu thích** để lưu nhanh, **📁 Sưu tập** để thêm vào một hoặc nhiều bộ tự tạo ("Trừ điểm gốc", "Xyz NO", "Fusion HERO"…).
 - Tab **Sưu tập** cho xem, đổi tên, xóa bộ sưu tập và **tạo deck từ một bộ**. Mục **Xếp hạng** cho biết lá nào có mặt trong nhiều bộ nhất.
 
-### Build deck
-1. Tab **Deck** → **＋ Deck mới**.
-2. **＋ Thêm lá**: tìm theo tên hoặc chọn nguồn là một **bộ sưu tập**, rồi bấm **+M** (Main, quái Extra tự vào Extra) hoặc **+S** (Side).
-   Cũng có thể thêm từ trang chi tiết lá, hoặc tick "Dùng bộ lọc đang chọn" để lọc như ở tab Tra cứu.
-3. Chạm vào một lá trong deck để **thêm/bớt bản**, **chuyển xuống Side** hoặc xem chi tiết.
-4. App **tự kiểm tra deck theo luật của nhóm**: số lá Main 40–60 / Extra ≤15 / Side ≤15, số bản theo banlist (tính gộp cả 3 phần), lá phải có trong card pool.
-5. **Xuất .ydk**: ra file deck chuẩn, dùng được với YGOPRODeck, EDOPro… Trong app Android, nội dung được hiện ra để sao chép.
+### Build deck (giống app Yugipedia)
+1. Tab **Deck** → **＋ Deck mới** → đặt tên.
+2. Trong deck, bấm nút **＋** màu vàng ở góc dưới. Màn hình Tra cứu chuyển sang **chế độ thêm lá**:
+   - chọn **Thêm vào Main** hoặc **Thêm vào Side** (quái Fusion/Synchro/Xyz tự vào Extra);
+   - chọn nguồn **Tất cả lá** hoặc một **bộ sưu tập** của bạn;
+   - tìm/lọc như bình thường, bấm **＋** trên lá để thêm. Số màu xanh trên ảnh là số bản đã có trong deck.
+   Bấm **Xong** (hoặc Back) để quay lại deck.
+3. Trong deck, chạm vào một lá để **+1 / −1 bản**, **chuyển xuống Side** hoặc xem chi tiết.
+4. Thanh trên cùng: **✎ đổi tên · chia sẻ/xuất · nhân bản · thử bốc bài · xóa**.
+5. App **tự kiểm tra deck theo luật của nhóm**: Main 40–60 / Extra ≤15 / Side ≤15, số bản theo banlist (tính gộp cả 3 phần), lá phải có trong card pool.
+6. **Chia sẻ/Xuất**: mã chia sẻ cho bạn bè, danh sách tên lá (gửi Zalo), hoặc file **.ydk** (YGOPRODeck, EDOPro…).
 
 ### Chia sẻ với bạn bè
 - Ở một bộ sưu tập hoặc deck, bấm **Chia sẻ** để lấy mã (bắt đầu bằng `HLT1`), rồi gửi qua Zalo/Messenger.

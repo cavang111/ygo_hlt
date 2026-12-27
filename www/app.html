@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
-<meta name="app-version" content="2026122801">
+<meta name="app-version" content="2026122802">
 <meta name="description" content="Tra cứu thẻ bài theo card pool và banlist riêng của nhóm">
 <title>HLTmemories</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -283,6 +283,16 @@ table.rules td:first-child{color:var(--mute);width:42%}
 .ptest{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px;color:var(--mute);margin-top:8px}
 .ptest b{color:var(--text);text-align:right}
 .pbtns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+/* ----- Song ngữ ----- */
+.dp-h.hx{display:flex;align-items:center;gap:8px}
+.vseg{margin-left:auto;flex:none}
+.vseg button{flex:none;padding:4px 10px;font-size:12px}
+.dp .desc.vi{margin-top:8px;border-left:3px solid var(--gold)}
+.vih{font-size:12px;color:var(--gold2);margin-bottom:6px;white-space:normal}
+.vileg{margin-top:8px;font-size:13px;color:var(--mute)}
+.vileg summary{cursor:pointer;color:var(--gold2)}
+.vileg ul{margin:6px 0 0;padding-left:18px}
+.vileg li{margin:3px 0}
 </style>
 </head>
 <body>
@@ -346,16 +356,16 @@ table.rules td:first-child{color:var(--mute);width:42%}
 <div class="overlay hidden" id="filterSheet">
   <div class="sheet">
     <h2>Bộ lọc nâng cao <button class="x" data-close>&times;</button></h2>
-    <p class="note" style="margin:-6px 0 10px">Chạm để chọn nhiều mục trong cùng một nhóm (ví dụ cả Ám và Quang).</p>
-    <div class="fgrp"><div class="fgl">Loại bài</div><div class="fg" data-key="kinds"></div></div>
-    <div class="fgrp mon"><div class="fgl">Loại quái thú</div><div class="fg" data-key="frames"></div></div>
-    <div class="fgrp mon"><div class="fgl">Đặc tính</div><div class="fg" data-key="abils"></div></div>
-    <div class="fgrp mon"><div class="fgl">Hệ (Attribute)</div><div class="fg" data-key="attrs"></div></div>
-    <div class="fgrp mon"><div class="fgl">Tộc (Type)</div><div class="fg" data-key="races"></div></div>
-    <div class="fgrp st"><div class="fgl">Kiểu Phép / Bẫy</div><div class="fg" data-key="icons"></div></div>
+    <p class="note" style="margin:-6px 0 10px">Chạm để chọn nhiều mục trong cùng một nhóm (ví dụ cả DARK và LIGHT).</p>
+    <div class="fgrp"><div class="fgl">Card type</div><div class="fg" data-key="kinds"></div></div>
+    <div class="fgrp mon"><div class="fgl">Monster card type</div><div class="fg" data-key="frames"></div></div>
+    <div class="fgrp mon"><div class="fgl">Ability</div><div class="fg" data-key="abils"></div></div>
+    <div class="fgrp mon"><div class="fgl">Attribute</div><div class="fg" data-key="attrs"></div></div>
+    <div class="fgrp mon"><div class="fgl">Type</div><div class="fg" data-key="races"></div></div>
+    <div class="fgrp st"><div class="fgl">Spell / Trap type</div><div class="fg" data-key="icons"></div></div>
     <div class="fgrp"><div class="fgl">Banlist</div><div class="fg" data-key="bans"></div></div>
     <div class="form" style="margin-top:12px">
-      <label class="mon full">Cấp / Rank<div class="range"><input id="fLvMin" type="number" inputmode="numeric" min="0" max="13" placeholder="từ"><span>–</span><input id="fLvMax" type="number" inputmode="numeric" min="0" max="13" placeholder="đến"></div></label>
+      <label class="mon full">Level / Rank<div class="range"><input id="fLvMin" type="number" inputmode="numeric" min="0" max="13" placeholder="từ"><span>–</span><input id="fLvMax" type="number" inputmode="numeric" min="0" max="13" placeholder="đến"></div></label>
       <label class="mon">ATK<div class="range"><input id="fAtkMin" type="number" inputmode="numeric" step="100" placeholder="từ"><span>–</span><input id="fAtkMax" type="number" inputmode="numeric" step="100" placeholder="đến"></div></label>
       <label class="mon">DEF<div class="range"><input id="fDefMin" type="number" inputmode="numeric" step="100" placeholder="từ"><span>–</span><input id="fDefMax" type="number" inputmode="numeric" step="100" placeholder="đến"></div></label>
       <label class="full">Archetype (nhiều cái thì cách nhau bằng dấu phẩy)<input id="fArch" list="archList" placeholder="vd: Blackwing, Six Samurai"><datalist id="archList"></datalist></label>
@@ -386,12 +396,12 @@ const IMG = id => `https://images.ygoprodeck.com/images/cards_small/${id}.jpg`;
 const IMG_BIG = id => `https://images.ygoprodeck.com/images/cards/${id}.jpg`;
 const LS_OVERRIDE = 'ygo_cfg_override', LS_ADMIN = 'ygo_admin_ok', LS_FILTER = 'ygo_filter';
 const BAN_TXT = {0:'Cấm',1:'Giới hạn · 1 bản',2:'Bán giới hạn · 2 bản',3:'Không giới hạn · 3 bản'};
-const ATTR = {DARK:'Ám',LIGHT:'Quang',EARTH:'Địa',WATER:'Thủy',FIRE:'Hỏa',WIND:'Phong',DIVINE:'Thần'};
-const RACE = {'Aqua':'Thủy tộc','Beast':'Thú','Beast-Warrior':'Thú chiến binh','Creator-God':'Sáng thế thần','Cyberse':'Cyberse','Dinosaur':'Khủng long','Divine-Beast':'Thần thú','Dragon':'Rồng','Fairy':'Tiên','Fiend':'Ác quỷ','Fish':'Cá','Insect':'Côn trùng','Machine':'Máy móc','Plant':'Thực vật','Psychic':'Siêu linh','Pyro':'Hỏa tộc','Reptile':'Bò sát','Rock':'Đá','Sea Serpent':'Hải xà','Spellcaster':'Pháp sư','Thunder':'Sấm sét','Warrior':'Chiến binh','Winged Beast':'Thú có cánh','Wyrm':'Ảo long','Zombie':'Thây ma','Illusion':'Ảo ảnh'};
-const FRAME = {normal:'Thường',effect:'Hiệu ứng',ritual:'Nghi thức',fusion:'Dung hợp',synchro:'Synchro',xyz:'Xyz',token:'Token'};
+const ATTR = {DARK:'DARK',LIGHT:'LIGHT',EARTH:'EARTH',WATER:'WATER',FIRE:'FIRE',WIND:'WIND',DIVINE:'DIVINE'};
+const RACE = {'Aqua':'Aqua','Beast':'Beast','Beast-Warrior':'Beast-Warrior','Creator-God':'Creator-God','Cyberse':'Cyberse','Dinosaur':'Dinosaur','Divine-Beast':'Divine-Beast','Dragon':'Dragon','Fairy':'Fairy','Fiend':'Fiend','Fish':'Fish','Insect':'Insect','Machine':'Machine','Plant':'Plant','Psychic':'Psychic','Pyro':'Pyro','Reptile':'Reptile','Rock':'Rock','Sea Serpent':'Sea Serpent','Spellcaster':'Spellcaster','Thunder':'Thunder','Warrior':'Warrior','Winged Beast':'Winged Beast','Wyrm':'Wyrm','Zombie':'Zombie','Illusion':'Illusion'};
+const FRAME = {normal:'Normal',effect:'Effect',ritual:'Ritual',fusion:'Fusion',synchro:'Synchro',xyz:'Xyz',token:'Token'};
 const ABIL = ['Tuner','Flip','Gemini','Union','Spirit','Toon'];
-const ICON = {'Normal':'Thường','Continuous':'Liên tục','Quick-Play':'Tốc hành','Field':'Sân đấu','Equip':'Trang bị','Ritual':'Nghi thức','Counter':'Phản đòn'};
-const KIND_TXT = {monster:'Quái thú',spell:'Phép',trap:'Bẫy'};
+const ICON = {'Normal':'Normal','Continuous':'Continuous','Quick-Play':'Quick-Play','Field':'Field','Equip':'Equip','Ritual':'Ritual','Counter':'Counter'};
+const KIND_TXT = {monster:'Monster',spell:'Spell',trap:'Trap'};
 
 /* ================= Tiện ích ================= */
 const $ = s => document.querySelector(s);
@@ -773,8 +783,8 @@ function renderChips(){
   add('', f.kinds.map(k => KIND_TXT[k]));
   add('', f.frames.map(k => FRAME[k] || k));
   add('', f.abils);
-  add('Hệ', f.attrs.map(a => ATTR[a] || a));
-  add('Tộc', f.races.map(r => RACE[r] || r));
+  add('', f.attrs.map(a => ATTR[a] || a));
+  add('', f.races.map(r => RACE[r] || r));
   add('', f.icons.map(i => ICON[i] || i));
   if (f.lvMin !== '' || f.lvMax !== '') add('Cấp', [`${f.lvMin || 0}–${f.lvMax || '∞'}`]);
   if (f.atkMin !== '' || f.atkMax !== '') add('ATK', [`${f.atkMin || 0}–${f.atkMax || '∞'}`]);
@@ -926,13 +936,13 @@ function renderDetail(){
   if (k === 'monster') {
     if (ATTR_ICON[c.attribute]) chips.push(el('span', {class:'dp-chip'}, el('span', {class:'attr', style:`--ac:${ATTR_ICON[c.attribute][1]}`}, ATTR_ICON[c.attribute][0]), ATTR[c.attribute] || c.attribute));
     const lvNum = c.frameType === 'link' ? c.linkval : c.level;
-    if (lvNum != null) chips.push(el('span', {class:'dp-chip'}, c.frameType === 'link' ? 'LINK' : el('span', {class:'star' + (c.frameType === 'xyz' ? ' x' : '')}, '★'), (c.frameType === 'xyz' ? 'Rank ' : c.frameType === 'link' ? '-' : 'Cấp ') + lvNum));
+    if (lvNum != null) chips.push(el('span', {class:'dp-chip'}, c.frameType === 'link' ? 'LINK' : el('span', {class:'star' + (c.frameType === 'xyz' ? ' x' : '')}, '★'), (c.frameType === 'xyz' ? 'Rank ' : c.frameType === 'link' ? '-' : 'Level ') + lvNum));
     chips.push(el('span', {class:'dp-chip'}, `ATK ${fmtStat(c.atk)}` + (c.frameType === 'link' ? '' : ` / DEF ${fmtStat(c.def)}`)));
   } else if (c.race) chips.push(el('span', {class:'dp-chip'}, ICON[c.race] || c.race));
 
   const kv = [];
   const row = (k2, v) => { if (v != null && v !== '') kv.push(el('dt', {}, k2), el('dd', {}, v)); };
-  if (k === 'monster') row('Tộc', c.race ? `${RACE[c.race] || c.race} (${c.race})` : null);
+  if (k === 'monster') row('Type', c.race || null);
   if (c.scale != null) row('Scale', c.scale);
   row('Archetype', c.archetype);
   row('Ra mắt TCG', c.tcg);
@@ -965,8 +975,7 @@ function renderDetail(){
     el('div', {class:'dp-sub'}, subLine(c)),
     el('div', {class:'dp-chips'}, chips),
     detailActions(c),
-    el('div', {class:'dp-h'}, k === 'monster' && c.type.includes('Normal') ? 'Mô tả' : 'Hiệu ứng'),
-    el('div', {class:'desc'}, c.desc || ''),
+    descBlock(c, k),
     kv.length ? el('div', {class:'dp-h'}, 'Thông tin') : null,
     kv.length ? el('dl', {class:'kv'}, kv) : null,
     c.url ? el('p', {class:'note', style:'text-align:center'}, el('a', {href:c.url, target:'_blank', rel:'noopener', style:'color:var(--gold2)'}, 'Xem trên YGOPRODeck ↗')) : null,
@@ -1685,10 +1694,58 @@ function deckSheet(cardId){
 }
 function renderDetailIfOpen(){ if (!$('#detailPage').classList.contains('hidden')) renderDetail(); if (S.tab === 'cols') renderCols(); }
 
+
+/* ================= Bản dịch song ngữ ================= */
+// vi.json: bản dịch tham khảo phần hiệu ứng (giữ nguyên dấu : và ; của card text), tự cập nhật từ GitHub
+const LS_VI = 'ygo_vi', LS_VIMODE = 'ygo_vimode';
+S.vi = {data:null, checked:false};
+const validVi = j => !!j && j.items && typeof j.items === 'object';
+async function loadVi(){
+  if (!S.vi.data) {
+    let best = null;
+    const c = readJSON(LS_VI); if (validVi(c)) best = c;
+    try { const r = await fetch('vi.json', {cache:'no-cache'}); if (r.ok) { const j = await r.json(); if (validVi(j) && (!best || String(j.v) > String(best.v))) best = j; } } catch(e) {}
+    if (best) { S.vi.data = best; renderDetailIfOpen(); }
+  }
+  const base = playBase();
+  if (S.vi.checked || !base || !navigator.onLine) return;
+  S.vi.checked = true;
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(base + 'vi.json?t=' + Date.now(), {cache:'no-store', signal:ctl.signal}); clearTimeout(t);
+    if (!r.ok) return;
+    const j = await r.json(); if (!validVi(j)) return;
+    try { localStorage.setItem(LS_VI, JSON.stringify(j)); } catch(e) {}
+    if (!S.vi.data || S.vi.data.v !== j.v) { S.vi.data = j; renderDetailIfOpen(); }
+  } catch(e) {}
+}
+const viOn = () => { try { return localStorage.getItem(LS_VIMODE) === '1'; } catch(e) { return false; } };
+function setViMode(on){ try { localStorage.setItem(LS_VIMODE, on ? '1' : '0'); } catch(e) {} renderDetail(); }
+function descBlock(c, k){
+  const isNormal = k === 'monster' && c.type.includes('Normal');
+  if (isNormal) return [el('div', {class:'dp-h'}, 'Mô tả'), el('div', {class:'desc'}, c.desc || '')];
+  const on = viOn(), vi = S.vi.data && S.vi.data.items[String(c.id)];
+  const seg = el('div', {class:'seg vseg'},
+    el('button', {class:on ? '' : 'on', onclick:() => setViMode(false)}, 'English'),
+    el('button', {class:on ? 'on' : '', onclick:() => setViMode(true)}, 'Song ngữ'));
+  return [el('div', {class:'dp-h hx'}, 'Hiệu ứng', seg),
+    el('div', {class:'desc'}, c.desc || ''),
+    !on ? null : vi ? el('div', {class:'desc vi'},
+      el('div', {class:'vih'}, 'Bản dịch tham khảo · bản tiếng Anh ở trên là chuẩn'), vi,
+      el('details', {class:'vileg'}, el('summary', {}, 'Cách đọc hiệu ứng'),
+        el('ul', {},
+          el('li', {}, 'Phần trước dấu ":" là điều kiện / thời điểm được kích hoạt.'),
+          el('li', {}, 'Phần trước dấu ";" là việc làm khi kích hoạt (trả chi phí, chọn mục tiêu). Phần sau là hiệu ứng, xảy ra khi giải quyết.'),
+          el('li', {}, '"chọn (target)": lá có chọn mục tiêu, có thể bị lá chống chọn mục tiêu chặn.'),
+          el('li', {}, '"và nếu làm được": phần sau chỉ xảy ra khi phần trước thành công.'),
+          el('li', {}, '"sau đó": làm lần lượt. "đồng thời": cùng lúc.'),
+          el('li', {}, 'Thuật ngữ như Special Summon, banish, Tribute, Quick Effect giữ tiếng Anh cho đúng luật.'))))
+      : el('p', {class:'note', style:'margin:8px 2px'}, 'Lá này chưa có bản dịch. Bản dịch đang được bổ sung dần, bắt đầu từ các lá dùng nhiều nhất.')];
+}
 /* ================= LỐI CHƠI ================= */
 // Dữ liệu: playstyles.json (đóng gói trong app) + bản mới trên GitHub (tự cập nhật như banlist)
 const LS_PLAY = 'ygo_play';
-const PLAY_GROUPS = ['Meta', 'Vui', 'Tộc', 'Hệ', 'Cầu may', 'Hiếm/Độc lạ', 'Burn', 'Kiểm soát', 'Combo', 'Thắng đặc biệt'];
+const PLAY_GROUPS = ['Meta', 'Vui', 'Type', 'Attribute', 'Cầu may', 'Hiếm/Độc lạ', 'Burn', 'Kiểm soát', 'Combo', 'Thắng đặc biệt'];
 const RT_TXT = ['Ổn định', 'Khá', 'Thất thường'];
 const MODE_TXT = ['1v1', '2v2', 'Battle Royal'], MODE_SHORT = ['1v1', '2v2', 'BR'];
 S.play = {data:null, q:'', groups:[], mode:-1, rates:[], card:null, open:null, checked:false, idx:null};
@@ -1910,6 +1967,7 @@ async function boot(){
     checkRemoteConfig();
     checkAppUpdate();
     loadPlays();
+    loadVi();
   } catch(e) {
     try { localStorage.removeItem('ota_booting'); } catch(e2) {}
     console.error(e);

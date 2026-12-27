@@ -216,6 +216,28 @@ table.rules td:first-child{color:var(--mute);width:42%}
 .pb{min-width:40px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;background:rgba(224,180,76,.16);border:1px solid var(--gold);color:var(--gold2)}
 .pb.s{background:var(--bg);border-color:var(--line);color:#c9d2ea}
 .dp-bar h2 .edit{color:var(--mute);font-weight:400;font-size:13px}
+.rc .cnt{position:absolute;left:-4px;top:-3px;min-width:24px;height:24px;border-radius:12px;background:#2b6fc0;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px #000a;padding:0 5px}
+.rc .plus{flex:none;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#1a1405;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:2px;box-shadow:0 2px 6px #0008}
+.rc .plus:active{transform:scale(.92)}
+.addbar{max-width:900px;margin:8px auto 0;background:rgba(224,180,76,.1);border:1px solid #e0b44c66;border-radius:12px;padding:8px 10px}
+.addbar .ab1{display:flex;align-items:center;gap:8px}
+.addbar .ab1 b{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addbar .ab2{display:flex;gap:8px;align-items:center;margin-top:8px}
+.addbar .seg{flex:1}
+.addbar .seg button{padding:6px 4px}
+.addbar select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 8px;max-width:46%}
+.addbar .cnts{font-size:12px;color:var(--mute);margin-top:6px;display:flex;gap:12px}
+.addbar .cnts b{color:var(--text)}
+.fab{position:fixed;right:18px;bottom:calc(20px + var(--safe-b));width:58px;height:58px;border-radius:50%;background:var(--gold);color:#1a1405;font-size:30px;font-weight:700;border:0;box-shadow:0 6px 18px #000a;z-index:2}
+.dtools{display:flex;gap:2px}
+.dsec{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font-weight:700;font-size:16px}
+.dsec .zc{font-weight:400}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin:8px 0}
+.hand img{width:100%;aspect-ratio:421/614;object-fit:cover;border-radius:6px;background:#0a0f1b}
+.tinw{position:relative}
+.tinw .tin{padding-right:40px}
+.tinw .clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mute);font-size:20px;width:32px;height:32px}
+.tcount{text-align:right;font-size:12px;color:var(--mute);margin-top:4px}
 .upd{position:fixed;left:12px;right:12px;bottom:calc(84px + var(--safe-b));z-index:85;display:flex;align-items:center;gap:10px;background:#273152;border:1px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px #000a;max-width:560px;margin:0 auto}
 .upd span{flex:1;font-size:14px}
 </style>
@@ -227,6 +249,7 @@ table.rules td:first-child{color:var(--mute);width:42%}
     <div><h1 id="appName">HLTmemories</h1><small id="formatName"></small></div>
   </div>
   <div id="searchWrap">
+    <div id="addBar" class="addbar hidden"></div>
     <div class="searchbar">
       <input id="q" type="search" placeholder="Tìm tên bài…" autocomplete="off" enterkeyhint="search">
       <button class="btn" id="openFilter"><span class="dot hidden" id="filterDot"></span>Bộ lọc</button>
@@ -617,11 +640,19 @@ function filterCards(list, query, f){
   if (q) { const i = res.findIndex(c => c._n === q); if (i > 0) res.unshift(res.splice(i, 1)[0]); }   // tên trùng khớp lên đầu
   return res;
 }
+function searchBase(){
+  if (S.addMode && S.addSrc && S.addSrc !== 'all') {
+    const col = store.cols.find(c => c.id === S.addSrc);
+    if (col) return col.cards.map(id => S.cards.get(id)).filter(c => c && S.allowedSet.has(c.id));
+  }
+  return S.pool;
+}
 function runSearch(){
-  const res = filterCards(S.pool, $('#q').value, S.filter);
+  const base = searchBase();
+  const res = filterCards(base, $('#q').value, S.filter);
   S.results = res; S.shown = 0;
   $('#grid').replaceChildren();
-  $('#resultCount').textContent = `${res.length.toLocaleString('vi-VN')} / ${S.pool.length.toLocaleString('vi-VN')} lá`;
+  $('#resultCount').textContent = `${res.length.toLocaleString('vi-VN')} / ${base.length.toLocaleString('vi-VN')} lá`;
   $('#empty').classList.toggle('hidden', res.length > 0 || !S.pool.length);
   renderMore();
   renderChips();
@@ -651,7 +682,7 @@ function banBadge(cp){
   if (cp === 0) b.innerHTML = BAN_ICON; else b.textContent = cp;
   return b;
 }
-function cardTile(c, list){
+function cardTile(c, list, opts = {}){
   const cp = copiesOf(c.id), k = kindOf(c);
   const fc = FRAME_COLOR[k === 'monster' ? c.frameType : k] || '#c8763c';
   let attr = null;
@@ -662,10 +693,20 @@ function cardTile(c, list){
     ? el('span', {class:'lv'}, c.frameType === 'link' ? 'L' : el('span', {class:'star' + (c.frameType === 'xyz' ? ' x' : '')}, '★'), lvNum) : null;
   const img = el('img', {loading:'lazy', decoding:'async', alt:'', ...imgAttrs(c.id)});
   img.addEventListener('error', () => { if (img.src === PH) img.classList.add('ph'); });
-  return el('button', {class:'rc' + (cp === 0 ? ' f0' : ''), style:`--fc:${fc}`, onclick:() => openDetail(c, list || S.results)},
-    el('span', {class:'tw'}, el('span', {class:'th'}, img), attr, banBadge(cp)),
+  // Chế độ thêm lá vào deck (giống Yugipedia): nút ＋ trên từng lá + số bản đã có trong deck
+  const d = S.addMode && curDeck();
+  const inDeck = opts.count != null ? opts.count : (d ? copiesInDeck(d, c.id) : 0);
+  const row = el('button', {class:'rc' + (cp === 0 ? ' f0' : ''), style:`--fc:${fc}`, 'data-id':c.id, onclick:() => opts.onClick ? opts.onClick(c) : openDetail(c, list || S.results)},
+    el('span', {class:'tw'}, el('span', {class:'th'}, img), attr, banBadge(cp), inDeck ? el('span', {class:'cnt'}, inDeck) : null),
     el('span', {class:'info'}, el('span', {class:'nm'}, c.name), el('span', {class:'sub'}, subLine(c))),
     lv);
+  if (d && !opts.noPlus && S.allowedSet.has(c.id)) {
+    row.append(el('span', {class:'plus', role:'button', 'aria-label':'Thêm vào deck', onclick:e => {
+      e.stopPropagation();
+      if (addToDeck(d, c.id, S.addZone === 'side' ? 'side' : 'auto')) { row.replaceWith(cardTile(c, list, opts)); updateAddBar(); renderDeck(); }
+    }}, '＋'));
+  }
+  return row;
 }
 const BAN_SHORT = {0:'Cấm', 1:'Giới hạn', 2:'Bán GH', 3:'Không GH'};
 function renderChips(){
@@ -761,12 +802,13 @@ function show(sel){
   o.classList.remove('hidden'); document.body.style.overflow = 'hidden';
   if (!wasOpen && useHistory) history.pushState({modal:sel}, '');
 }
-function hide(sel){ $(sel).classList.add('hidden'); if (sel === '#deckPage') { S.deckOpen = null; if (S.tab === 'decks') renderDecks(); } if (!anyOpen().length) document.body.style.overflow = ''; }
+function hide(sel){ $(sel).classList.add('hidden'); if (sel === '#deckPage' && !S.addMode) { S.deckOpen = null; if (S.tab === 'decks') renderDecks(); } if (!anyOpen().length) document.body.style.overflow = ''; }
 function closeModal(sel){ if (useHistory && history.state && history.state.modal === sel) history.back(); else hide(sel); }
 // Lùi một bước trong app. Trả về false nếu đã ở trang chủ.
 function stepBack(){
   const open = anyOpen();
   if (open.length) { hide('#' + open[open.length - 1].id); return true; }
+  if (S.addMode) { endAddMode(); return true; }
   if (S.tab === 'cols' && S.colOpen) { S.colOpen = null; renderCols(); return true; }
   if (S.tab !== 'search') { setTab('search', true); return true; }
   return false;
@@ -1111,10 +1153,14 @@ function sheet(title, ...body){
   show('#miniSheet');
 }
 function askText(title, value, placeholder, onOk){
-  const inp = el('input', {class:'tin', value:value || '', placeholder:placeholder || ''});
+  const MAX = 60;
+  const inp = el('input', {class:'tin', value:value || '', placeholder:placeholder || '', maxlength:MAX, autocomplete:'off'});
+  const counter = el('div', {class:'tcount'}, `${(value || '').length}/${MAX}`);
+  inp.addEventListener('input', () => counter.textContent = `${inp.value.length}/${MAX}`);
+  const clr = el('button', {class:'clr', type:'button', 'aria-label':'Xóa chữ', onclick:() => { inp.value = ''; counter.textContent = `0/${MAX}`; inp.focus(); }}, '✕');
   const ok = () => { const v = inp.value.trim(); if (!v) return toast('Chưa nhập tên'); closeModal('#miniSheet'); onOk(v); };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } });   // chỉ chặn phím Enter, không chặn phím Xóa
-  sheet(title, inp, el('div', {class:'actions'}, el('button', {class:'btn', 'data-close':true}, 'Hủy'), el('button', {class:'btn gold', onclick:ok}, 'Lưu')));
+  sheet(title, el('div', {class:'tinw'}, inp, clr), counter, el('div', {class:'actions'}, el('button', {class:'btn', 'data-close':true}, 'Hủy'), el('button', {class:'btn gold', onclick:ok}, 'Lưu')));
   setTimeout(() => inp.focus(), 50);
 }
 function confirmBox(title, text, okText, onOk){
@@ -1319,36 +1365,111 @@ function renderDecks(){
 /* ---------- Trang sửa deck ---------- */
 function openDeck(id){ S.deckOpen = id; renderDeck(); if ($('#deckPage').classList.contains('hidden')) show('#deckPage'); }
 function closeDeck(){ closeModal('#deckPage'); }
+const ICO_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg>';
+const ICO_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>';
+const ICO_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+const ICO_HAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="8" height="12" rx="1.5" transform="rotate(-10 7 12)"/><rect x="13" y="6" width="8" height="12" rx="1.5" transform="rotate(10 17 12)"/></svg>';
+const ICO_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
 function renderDeck(){
   const d = curDeck(); if (!d) return;
+  if ($('#deckPage').classList.contains('hidden') && S.addMode) return;   // đang ở màn hình thêm lá
   const v = validateDeck(d), sz = deckSize();
-  const zone = z => {
+  const section = z => {
     const groups = new Map(); d[z].forEach(id => groups.set(id, (groups.get(id) || 0) + 1));
-    const cards = sortCards([...groups.keys()].map(id => cardOf(id) || {id, name:'#' + id, type:'', frameType:''}));
+    const cards = sortCards([...groups.keys()].map(id => cardOf(id) || {id, name:'#' + id, type:'', frameType:'', desc:''}));
     const max = {main:sz.mainMax, extra:sz.extraMax, side:sz.sideMax}[z];
-    return el('div', {class:'zone'},
-      el('div', {class:'zh'}, el('b', {}, ZONE_TXT[z]), el('span', {class:'zc' + (z === 'main' && (d.main.length < sz.mainMin || d.main.length > sz.mainMax) || d[z].length > max ? ' bad' : '')}, `${d[z].length}${z === 'main' ? '/' + sz.mainMin + '–' + max : '/' + max}`)),
-      cards.length ? el('div', {class:'dgrid'}, cards.map(c => {
-        const n = groups.get(c.id), cp = copiesOf(c.id);
-        return el('button', {class:'dthumb', onclick:() => thumbMenu(d, c, z)},
-          el('img', {alt:'', loading:'lazy', ...imgAttrs(c.id)}), el('span', {class:'dn'}, '×' + n), cp < 3 ? banBadge(cp) : null);
-      })) : el('div', {class:'note', style:'padding:6px 2px'}, 'Trống'));
+    const bad = z === 'main' ? (d.main.length < sz.mainMin || d.main.length > sz.mainMax) : d[z].length > max;
+    return [el('div', {class:'dsec'}, `${{main:'Main', extra:'Extra', side:'Side'}[z]} – ${d[z].length}`, el('span', {class:'zc' + (bad ? ' bad' : '')}, z === 'main' ? `(${sz.mainMin}–${max})` : `(tối đa ${max})`)),
+      cards.length ? el('div', {class:'rlist'}, cards.map(c => cardTile(c, cards, {count:groups.get(c.id), noPlus:true, onClick:c2 => thumbMenu(d, c2, z)}))) : null];
   };
+  const tool = (ico, label, fn) => { const b = el('button', {class:'ib', 'aria-label':label, title:label, onclick:fn}); b.innerHTML = ico; return b; };
   const bar = el('div', {class:'dp-bar'},
-    el('button', {class:'ib', 'aria-label':'Quay lại', onclick:closeDeck}),
-    el('h2', {style:'cursor:pointer', onclick:() => askText('Đổi tên deck', d.name, '', name => { d.name = name; saveDecks(); renderDeck(); renderDecks(); })}, d.name, el('small', {class:'edit'}, ' ✎')));
-  bar.querySelector('.ib').innerHTML = ICO_BACK;
+    tool(ICO_BACK, 'Quay lại', closeDeck),
+    el('h2', {style:'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}, d.name),
+    el('div', {class:'dtools'},
+      tool(ICO_PEN, 'Đổi tên', () => askText('Đổi tên deck', d.name, '', name => { d.name = name; saveDecks(); renderDeck(); renderDecks(); })),
+      tool(ICO_SHARE, 'Chia sẻ / Xuất', () => deckShareMenu(d)),
+      tool(ICO_COPY, 'Nhân bản', () => askText('Nhân bản deck', d.name + ' (bản sao)', '', name => { const c2 = newDeck(name, [...d.main], [...d.extra], [...d.side]); openDeck(c2.id); renderDecks(); toast('Đã nhân bản deck'); })),
+      tool(ICO_HAND, 'Thử bốc bài', () => testHand(d)),
+      tool(ICO_TRASH, 'Xóa deck', () => confirmBox('Xóa deck?', `Xóa deck "${d.name}". Không hoàn tác được.`, 'Xóa', () => { store.decks = store.decks.filter(x => x !== d); saveDecks(); closeDeck(); renderDecks(); }))));
   fill($('#deckPage'), bar,
-    el('div', {class:'dp-body'}, el('div', {class:'dp-inner'},
+    el('div', {class:'dp-body'}, el('div', {class:'dp-inner', style:'padding-bottom:80px'},
       el('div', {class:'vbox ' + (v.ok ? 'ok' : 'bad')}, v.ok ? '✓ Deck hợp lệ theo luật của nhóm' : [el('b', {}, `⚠ Chưa hợp lệ (${v.err.length})`), el('ul', {}, v.err.slice(0, 12).map(e => el('li', {}, e)))]),
-      el('div', {class:'row', style:'margin:10px 0 4px'},
-        el('button', {class:'btn sm gold', onclick:() => openPicker()}, '＋ Thêm lá'),
-        el('button', {class:'btn sm', onclick:() => exportText(d.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() + '.ydk', toYdk(d), 'Sao chép rồi lưu thành file .ydk, hoặc dán vào trang Deck Builder của YGOPRODeck (Import → YDK).')}, 'Xuất .ydk'),
-        el('button', {class:'btn sm', onclick:() => shareText('Deck ' + d.name, makeCode('D', {n:d.name, m:d.main, e:d.extra, s:d.side}))}, 'Chia sẻ'),
-        el('button', {class:'btn sm', onclick:() => { const c2 = newDeck(d.name + ' (bản sao)', [...d.main], [...d.extra], [...d.side]); openDeck(c2.id); renderDecks(); toast('Đã nhân bản deck'); }}, 'Nhân bản'),
-        el('button', {class:'btn sm danger', onclick:() => confirmBox('Xóa deck?', `Xóa deck "${d.name}". Không hoàn tác được.`, 'Xóa', () => { store.decks = store.decks.filter(x => x !== d); saveDecks(); closeDeck(); renderDecks(); })}, 'Xóa')),
-      zone('main'), zone('extra'), zone('side'),
-      el('p', {class:'note', style:'text-align:center;margin-top:16px'}, 'Chạm vào một lá để thêm/bớt bản, chuyển sang Side hoặc xem chi tiết.'))));
+      section('main'), section('extra'), section('side'),
+      !d.main.length && !d.extra.length && !d.side.length ? el('div', {class:'empty'}, 'Bấm nút ＋ để thêm lá vào deck này.') : el('p', {class:'note', style:'text-align:center;margin-top:16px'}, 'Chạm vào một lá để thêm/bớt bản, chuyển sang Side hoặc xem chi tiết.'))),
+    el('button', {class:'fab', 'aria-label':'Thêm lá', onclick:startAddMode}, '＋'));
+}
+/* ----- Chế độ thêm lá (ngay trên màn hình Tra cứu, như Yugipedia) ----- */
+S.addMode = null; S.addZone = 'main'; S.addSrc = 'all';
+function startAddMode(){
+  const d = curDeck(); if (!d) return;
+  S.addMode = d.id;
+  hide('#deckPage');
+  if (useHistory && history.state && history.state.modal === '#deckPage') history.replaceState({addMode:1}, '');
+  setTab('search', true);
+  renderAddBar(); runSearch();
+}
+function endAddMode(){
+  const id = S.addMode; S.addMode = null;
+  $('#addBar').classList.add('hidden');
+  runSearch();
+  if (id && deckById(id)) { S.deckOpen = id; renderDeck(); show('#deckPage'); setTab('decks', true); renderDecks(); }
+}
+function renderAddBar(){
+  const d = curDeck(), bar = $('#addBar'); if (!d) return;
+  const back = el('button', {class:'btn sm gold', onclick:endAddMode}, 'Xong');
+  const seg = el('div', {class:'seg'}, [['main', 'Thêm vào Main'], ['side', 'Thêm vào Side']].map(([z, t]) => el('button', {class:S.addZone === z ? 'on' : '', onclick:() => { S.addZone = z; renderAddBar(); }}, t)));
+  const src = el('select', {'aria-label':'Nguồn lá'}, el('option', {value:'all'}, 'Tất cả lá'), store.cols.map(c => el('option', {value:c.id, selected:S.addSrc === c.id}, '📁 ' + c.name)));
+  src.onchange = () => { S.addSrc = src.value; runSearch(); };
+  fill(bar, el('div', {class:'ab1'}, el('b', {}, 'Đang thêm lá vào: ' + d.name), back),
+    el('div', {class:'ab2'}, seg, src),
+    el('div', {class:'cnts', id:'addCnts'}));
+  bar.classList.remove('hidden');
+  updateAddBar();
+}
+// Cập nhật số bản trên các lá đang hiện (sau khi thêm từ trang chi tiết)
+function refreshAddCounts(){
+  const d = S.addMode && curDeck(); if (!d) return;
+  document.querySelectorAll('#grid .rc[data-id]').forEach(row => {
+    const n = copiesInDeck(d, +row.dataset.id), tw = row.querySelector('.tw'); let b = tw.querySelector('.cnt');
+    if (n && !b) { b = el('span', {class:'cnt'}); tw.append(b); }
+    if (b) { if (n) b.textContent = n; else b.remove(); }
+  });
+}
+function updateAddBar(){
+  const d = curDeck(), c = $('#addCnts'); if (!d || !c) return;
+  fill(c, el('span', {}, 'Main: ', el('b', {}, d.main.length)), el('span', {}, 'Extra: ', el('b', {}, d.extra.length)), el('span', {}, 'Side: ', el('b', {}, d.side.length)),
+    el('span', {}, validateDeck(d).ok ? '✓ hợp lệ' : ''));
+  refreshAddCounts();
+}
+/* ----- Chia sẻ / xuất deck ----- */
+function deckListText(d){
+  const part = (title, ids) => {
+    if (!ids.length) return [];
+    const g = new Map(); ids.forEach(id => g.set(id, (g.get(id) || 0) + 1));
+    return [`${title} (${ids.length})`, ...sortCards([...g.keys()].map(id => cardOf(id) || {id, name:'#' + id, type:''})).map(c => `${g.get(c.id)}x ${c.name}`), ''];
+  };
+  return [`Deck: ${d.name}`, '', ...part('Main', d.main), ...part('Extra', d.extra), ...part('Side', d.side)].join('\n').trim();
+}
+function deckShareMenu(d){
+  const safe = d.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'deck';
+  sheet('Chia sẻ / Xuất deck',
+    el('div', {class:'clist'},
+      el('button', {class:'crow', onclick:() => { closeModal('#miniSheet'); shareText('Deck ' + d.name, makeCode('D', {n:d.name, m:d.main, e:d.extra, s:d.side})); }}, el('span', {}, '🔗 Mã chia sẻ cho bạn bè'), el('small', {}, 'nhập lại vào app')),
+      el('button', {class:'crow', onclick:() => { closeModal('#miniSheet'); shareText('Deck ' + d.name, deckListText(d)); }}, el('span', {}, '📝 Danh sách tên lá'), el('small', {}, 'gửi Zalo cho dễ đọc')),
+      el('button', {class:'crow', onclick:() => { closeModal('#miniSheet'); exportText(safe + '.ydk', toYdk(d), 'Sao chép rồi lưu thành file .ydk, hoặc dán vào Deck Builder của YGOPRODeck (Import → YDK).'); }}, el('span', {}, '📄 File .ydk'), el('small', {}, 'YGOPRODeck, EDOPro…'))));
+}
+/* ----- Thử bốc bài ----- */
+function testHand(d){
+  if (!d.main.length) return toast('Main Deck đang trống');
+  let pile = [...d.main].sort(() => Math.random() - .5), hand = pile.splice(0, Math.min(5, pile.length));
+  const render = () => sheet('Thử bốc bài',
+    el('p', {class:'note'}, `Tay bài ${hand.length} lá · còn ${pile.length} lá trong deck`),
+    el('div', {class:'hand'}, hand.map(id => el('img', {alt:'', title:(cardOf(id) || {}).name || '', ...imgAttrs(id), onclick:() => { const c = cardOf(id); if (c) { closeModal('#miniSheet'); openDetail(c, hand.map(cardOf).filter(Boolean)); } }}))),
+    el('div', {class:'actions'},
+      el('button', {class:'btn', onclick:() => { if (pile.length) { hand.push(pile.shift()); render(); } }}, 'Bốc thêm 1'),
+      el('button', {class:'btn gold', onclick:() => { pile = [...d.main].sort(() => Math.random() - .5); hand = pile.splice(0, Math.min(5, pile.length)); render(); }}, 'Xáo & bốc lại')));
+  render();
 }
 function thumbMenu(d, c, z){
   const n = copiesInDeck(d, c.id), lim = limitOf(c.id), other = z === 'side' ? (isExtra(c) ? 'extra' : 'main') : 'side';
@@ -1436,8 +1557,8 @@ function detailActions(c){
   if (S.allowedSet.has(c.id)) {
     if (d) {
       const n = copiesInDeck(d, c.id);
-      btns.push(el('button', {class:'abtn gold', onclick:() => { if (addToDeck(d, c.id, 'auto')) { renderDeck(); renderDecks(); renderDetailIfOpen(); toast('Đã thêm vào ' + d.name); } }}, `＋ ${isExtra(c) ? 'Extra' : 'Main'} (${n}/${limitOf(c.id)})`),
-        el('button', {class:'abtn', onclick:() => { if (addToDeck(d, c.id, 'side')) { renderDeck(); renderDecks(); renderDetailIfOpen(); toast('Đã thêm vào Side'); } }}, '＋ Side'));
+      btns.push(el('button', {class:'abtn gold', onclick:() => { if (addToDeck(d, c.id, 'auto')) { renderDeck(); renderDecks(); renderDetailIfOpen(); updateAddBar(); toast('Đã thêm vào ' + d.name); } }}, `＋ ${isExtra(c) ? 'Extra' : 'Main'} (${n}/${limitOf(c.id)})`),
+        el('button', {class:'abtn', onclick:() => { if (addToDeck(d, c.id, 'side')) { renderDeck(); renderDecks(); renderDetailIfOpen(); updateAddBar(); toast('Đã thêm vào Side'); } }}, '＋ Side'));
     } else btns.push(el('button', {class:'abtn', onclick:() => deckSheet(c.id)}, '＋ Vào deck'));
   }
   return el('div', {class:'dp-acts'}, btns);
@@ -1453,6 +1574,7 @@ function renderDetailIfOpen(){ if (!$('#detailPage').classList.contains('hidden'
 /* ================= Điều hướng ================= */
 function setTab(t, fromBack){
   if (useHistory && !fromBack && t !== S.tab) { if (S.tab === 'search' && t !== 'search') history.pushState({tab:t}, ''); else if (t === 'search' && history.state && history.state.tab) { history.back(); return; } else history.replaceState({tab:t}, ''); }
+  if (S.addMode && t !== 'search') { S.addMode = null; S.deckOpen = null; $('#addBar').classList.add('hidden'); }
   S.tab = t;
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   ['search', 'cols', 'decks', 'banlist', 'rules', 'admin'].forEach(p => $('#page-' + p).classList.toggle('hidden', p !== t));

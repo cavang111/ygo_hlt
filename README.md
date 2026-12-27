@@ -56,6 +56,15 @@ Gửi link ở bước 1 cho bạn bè để họ tự cài.
 
 ---
 
+## Cài trên iPhone / iPad
+App iPhone là bản web cài lên màn hình chính, dùng chung giao diện và tự cập nhật như bản Android.
+1. Trên iPhone, mở **Safari** (bắt buộc Safari) và vào **https://cavang111.github.io/ygo_hlt/**
+2. Bấm nút **Chia sẻ** (ô vuông có mũi tên lên) → **Thêm vào MH chính** → **Thêm**.
+3. Mở app **HLTmemories** từ màn hình chính (toàn màn hình, có icon riêng).
+4. Muốn xem hình khi không có mạng: vào tab **Luật** → **Tải hết hình để xem offline** (dùng Wi-Fi, khoảng 100 MB).
+
+(Lần đầu cần bật: Settings → Pages → Source: **GitHub Actions**.)
+
 ## Sửa card pool / banlist sau này
 
 **Cách 1: sửa trong app rồi dán lên GitHub**

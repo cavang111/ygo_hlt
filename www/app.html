@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
-<meta name="app-version" content="2026122807">
+<meta name="app-version" content="2026122808">
 <meta name="description" content="Tra cứu thẻ bài theo card pool và banlist riêng của nhóm">
 <title>HLTmemories</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -536,6 +536,11 @@ function rebuildPool(){
 function saveOverride(){
   localStorage.setItem(LS_OVERRIDE, JSON.stringify(S.cfg));
 }
+function backupOverride(){
+  const ov = localStorage.getItem(LS_OVERRIDE); if (!ov) return;
+  try { localStorage.setItem('ygo_cfg_override_bak', ov); } catch(e) {}
+  localStorage.removeItem(LS_OVERRIDE);
+}
 
 const LS_REMOTE = 'ygo_cfg_remote';
 const validCfg = j => j && Array.isArray(j.allowed) && j.allowed.length > 0;
@@ -547,6 +552,9 @@ async function loadConfig(){
   try { const r = await fetch('config.json', {cache:'no-cache'}); if (r.ok) server = await r.json(); } catch(e) {}
   S.serverCfg = server;
   let cfg = readJSON(LS_OVERRIDE);
+  // Bản chỉnh sửa trên máy cũ hơn bản trên GitHub / trong app → dùng bản mới, cất bản cũ để khôi phục nếu cần
+  const newest = [readJSON(LS_REMOTE), server].filter(validCfg).sort((a, b) => (b.updated || '').localeCompare(a.updated || ''))[0];
+  if (validCfg(cfg) && newest && (newest.updated || '') > (cfg.updated || '')) { backupOverride(); cfg = null; S.cfgReplaced = newest.updated; }
   if (!validCfg(cfg)) {
     const remote = readJSON(LS_REMOTE);
     cfg = validCfg(remote) && (!server || (remote.updated || '') >= (server.updated || '')) ? remote : server;
@@ -570,9 +578,12 @@ async function checkRemoteConfig(){
     const old = readJSON(LS_REMOTE) || S.serverCfg;
     const sig = c => JSON.stringify([c.allowed, c.banlist, c.rules, c.appName, c.formatName, c.adminPinHash]);
     localStorage.setItem(LS_REMOTE, JSON.stringify(j));
-    if (sig(j) === sig(old) || localStorage.getItem(LS_OVERRIDE)) return;
+    const ov = readJSON(LS_OVERRIDE);
+    if (ov) { if ((j.updated || '') <= (ov.updated || '')) return; backupOverride(); }   // chỉnh sửa trên máy cũ hơn bản GitHub → dùng bản GitHub
+    else if (sig(j) === sig(old) && sig(j) === sig(S.cfg)) return;
     applyCfg(j); await syncCards(); refreshAll();
-    toast('Đã cập nhật card pool / banlist mới');
+    S.cfgNoticed = true;
+    toast(`Đã cập nhật card pool / banlist mới (${j.updated || ''}) — ${S.allowedSet.size.toLocaleString('vi-VN')} lá`);
   } catch(e) {}
 }
 
@@ -2401,11 +2412,12 @@ async function boot(){
     await syncCards();
     buildFilterOptions(); runSearch();
     try { localStorage.removeItem('ota_booting'); } catch(e) {}   // khởi động thành công
+    if (S.cfgReplaced) toast(`Đã cập nhật card pool / banlist mới (${S.cfgReplaced}). Bản chỉnh sửa cũ trên máy đã được cất lại.`);
     checkRemoteConfig();
     checkAppUpdate();
     loadPlays();
     loadVi();
-    try { if (!localStorage.getItem('ygo_helphint')) { localStorage.setItem('ygo_helphint', '1'); setTimeout(() => toast('Mới dùng app? Bấm nút ? ở góc trên để xem hướng dẫn'), 1500); } } catch(e) {}
+    try { if (!localStorage.getItem('ygo_helphint')) { localStorage.setItem('ygo_helphint', '1'); setTimeout(() => { if (!S.cfgNoticed && !S.cfgReplaced) toast('Mới dùng app? Bấm nút ? ở góc trên để xem hướng dẫn'); }, 1500); } } catch(e) {}
   } catch(e) {
     try { localStorage.removeItem('ota_booting'); } catch(e2) {}
     console.error(e);

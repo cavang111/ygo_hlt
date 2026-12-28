@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
-<meta name="app-version" content="2026122804">
+<meta name="app-version" content="2026122805">
 <meta name="description" content="Tra cứu thẻ bài theo card pool và banlist riêng của nhóm">
 <title>HLTmemories</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1956,14 +1956,14 @@ const SUG_TAGS = [
   ['lp_gain_pay', /(if|when|each time) you gain (LP|Life Points)/i],
   ['lp_pay', /pay (\d+|half your) (LP|Life Points)/i],
   ['deck_gy', /send [^.;]{0,60}?from your Deck to the (GY|Graveyard)|send the top \d+ cards? of your Deck to the (GY|Graveyard)/i],
-  ['revive', /Special Summon [^.;]{0,80}?from (your|either player's|a) (GY|Graveyard)|from your (GY|Graveyard) to your hand|If this card is in your (GY|Graveyard)[^.]{0,20}: You can|in (your|either player's) (GY|Graveyard)[^.]{0,30}; Special Summon/i],
+  ['revive', /Special Summon [^.;]{0,80}?from (your|either player's|a) (GY|Graveyard)|from your (GY|Graveyard) to your hand|If this card is in your (GY|Graveyard)[^.]{0,20}: You can|in (your|either player's) (GY|Graveyard)[^.]{0,30}; Special Summon|in your (GY|Graveyard)[^.]{0,40}; add (it|that target|them) to your hand/i],
   ['discard', /discard (\d+|1|a|one|your)|send \d+ (card|monster)s? from your hand to the (GY|Graveyard)/i],
   ['discarded', /(if|when) this card is (discarded|sent from (your|the) hand to the (GY|Graveyard))/i],
   ['token_make', /Special Summon [^.;]{0,60}Tokens?/i],
   ['tribute', /Tribute (\d|one|two|1|2) (monster|Token)s?|requires? (\d|two|three) Tributes|by Tributing|Tribute \d+ monsters?;/i],
   ['flip', /FLIP:/],
   ['set_payoff', /face-down Defense Position|change [^.;]{0,40}to face-down|Set monsters?/i],
-  ['self_destroy', /destroy (\d+|1|this card|1 card|1 monster) (you control|on your side)|target \d+ (card|monster)s? you control; destroy/i],
+  ['self_destroy', /destroy (\d+|1|this card|1 card|1 monster) (you control|on your side)|target \d+ (card|monster)s? you control; destroy|destroy 1 "[^"]+" (card|monster) you control|target 1 "[^"]+" (card|monster) you control[^.]{0,40}; destroy/i],
   ['destroyed', /(if|when) this (card|face-up card) is destroyed/i],
   ['banish_self', /banish [^.;]{0,60}?from your (hand|Deck|GY|Graveyard)|banish this card/i],
   ['banished', /(if|when) this (card|face-up card) is banished|your banished|banished (monster|card)s? you own|return [^.;]{0,40}banished/i],

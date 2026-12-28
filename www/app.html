@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
-<meta name="app-version" content="2026122811">
+<meta name="app-version" content="2026122812">
 <meta name="description" content="Tra cứu thẻ bài theo card pool và banlist riêng của nhóm">
 <title>HLTmemories</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -46,6 +46,7 @@ nav.tabs button.on{color:var(--gold2)}
 .searchbar{display:flex;gap:8px;padding:10px 0 0;max-width:900px;margin:0 auto}
 .searchbar input{flex:1;min-width:0;background:rgba(21,28,46,.9);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;outline:none}
 .searchbar input:focus{border-color:var(--gold)}
+@media(max-width:400px){.searchbar{gap:6px}.searchbar .btn{padding:10px 9px;font-size:14px}}
 .btn{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:#1a1405;font-weight:600}
 .btn.danger{border-color:#7a2a2d;color:#ff9a9d}
@@ -176,6 +177,26 @@ table.rules td:first-child{color:var(--mute);width:42%}
 .dp .kv{background:rgba(30,36,54,.6);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .dp-hint{text-align:center;color:var(--mute);font-size:12px;margin-top:14px}
 .fgrp{margin-bottom:10px}
+.archsel{display:flex;flex-wrap:wrap;gap:6px}
+.archsel .fc.add{border-style:dashed;color:var(--gold2)}
+.archsel .fc .xx{opacity:.75;margin-left:2px}
+.achk{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:14px;color:var(--text)}
+.achk input{width:18px;height:18px}
+.archsheet{padding-top:0}
+.archsheet .ahead{position:sticky;top:0;z-index:2;background:rgba(21,28,46,.99);padding:14px 0 8px;margin:0 0 4px}
+.archsheet .ahead h2{margin-top:0}
+.archsheet #archQ{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font-size:16px;margin-bottom:8px}
+.archsheet .apick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.arow{display:flex;width:100%;align-items:center;gap:10px;padding:11px 6px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);text-align:left;font-size:15px}
+.arow .an{flex:1;min-width:0}
+.arow .ac{color:var(--mute);font-size:12px;white-space:nowrap}
+.arow .ck{width:20px;height:20px;border:1.5px solid var(--line);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.arow.on{color:var(--gold2);font-weight:600}
+.arow.on .ck{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.archsheet .afoot{position:sticky;bottom:calc(-18px - var(--safe-b));background:rgba(21,28,46,.99);padding:10px 0 4px;margin-top:0}
+.alink{background:none;border:0;padding:0;color:var(--gold2);text-decoration:underline;text-underline-offset:3px;font:inherit;text-align:left}
+.chip.rm{cursor:pointer}
+.chip.rm .xx{margin-left:5px;opacity:.7}
 .fgl{font-size:12px;color:var(--mute);margin-bottom:5px}
 .fg{display:flex;flex-wrap:wrap;gap:6px}
 .fc{border:1px solid var(--line);background:var(--bg);color:#c9d2ea;border-radius:999px;padding:6px 11px;font-size:13px;display:inline-flex;align-items:center;gap:5px}
@@ -328,6 +349,7 @@ table.rules td:first-child{color:var(--mute);width:42%}
     <div id="addBar" class="addbar hidden"></div>
     <div class="searchbar">
       <input id="q" type="search" placeholder="Tìm tên bài…" autocomplete="off" enterkeyhint="search">
+      <button class="btn" id="openArchQuick" type="button" title="Lọc theo tộc bài (Archetype)">Tộc bài</button>
       <button class="btn" id="openFilter"><span class="dot hidden" id="filterDot"></span>Bộ lọc</button>
     </div>
     <div class="meta"><span id="resultCount"></span><div class="chips" id="activeChips"></div></div>
@@ -381,6 +403,8 @@ table.rules td:first-child{color:var(--mute);width:42%}
     <h2>Bộ lọc nâng cao <button class="x" data-close>&times;</button></h2>
     <p class="note" style="margin:-6px 0 10px">Chạm để chọn nhiều mục trong cùng một nhóm (ví dụ cả DARK và LIGHT).</p>
     <div class="fgrp"><div class="fgl">Card type</div><div class="fg" data-key="kinds"></div></div>
+    <div class="fgrp"><div class="fgl">Archetype (tộc bài)</div><div class="archsel" id="archSel"></div>
+      <label class="achk"><input type="checkbox" id="fArchSup"> Gồm cả lá hỗ trợ (hiệu ứng có nhắc tên tộc)</label></div>
     <div class="fgrp mon"><div class="fgl">Monster card type</div><div class="fg" data-key="frames"></div></div>
     <div class="fgrp mon"><div class="fgl">Ability</div><div class="fg" data-key="abils"></div></div>
     <div class="fgrp mon"><div class="fgl">Attribute</div><div class="fg" data-key="attrs"></div></div>
@@ -391,13 +415,26 @@ table.rules td:first-child{color:var(--mute);width:42%}
       <label class="mon full">Level / Rank<div class="range"><input id="fLvMin" type="number" inputmode="numeric" min="0" max="13" placeholder="từ"><span>–</span><input id="fLvMax" type="number" inputmode="numeric" min="0" max="13" placeholder="đến"></div></label>
       <label class="mon">ATK<div class="range"><input id="fAtkMin" type="number" inputmode="numeric" step="100" placeholder="từ"><span>–</span><input id="fAtkMax" type="number" inputmode="numeric" step="100" placeholder="đến"></div></label>
       <label class="mon">DEF<div class="range"><input id="fDefMin" type="number" inputmode="numeric" step="100" placeholder="từ"><span>–</span><input id="fDefMax" type="number" inputmode="numeric" step="100" placeholder="đến"></div></label>
-      <label class="full">Archetype (nhiều cái thì cách nhau bằng dấu phẩy)<input id="fArch" list="archList" placeholder="vd: Blackwing, Six Samurai"><datalist id="archList"></datalist></label>
       <label class="full">Sắp xếp<select id="fSort">
         <option value="name">Tên A→Z</option><option value="atk">ATK cao → thấp</option><option value="def">DEF cao → thấp</option><option value="level">Cấp cao → thấp</option><option value="new">Mới phát hành trước</option><option value="old">Cũ trước</option>
       </select></label>
       <label class="check full"><input type="checkbox" id="fDesc"> Chỉ tìm theo tên lá (bỏ qua nội dung hiệu ứng)</label>
     </div>
     <div class="actions"><button class="btn" id="resetFilter">Xóa lọc</button><button class="btn gold" data-close>Xem kết quả</button></div>
+  </div>
+</div>
+
+<!-- Chọn tộc bài (Archetype) -->
+<div class="overlay hidden" id="archSheet">
+  <div class="sheet archsheet">
+    <div class="ahead">
+      <h2>Chọn tộc bài <button class="x" data-close>&times;</button></h2>
+      <input id="archQ" type="search" placeholder="Gõ vài chữ, vd: blackwing, six sam, hero…" autocomplete="off" enterkeyhint="done">
+      <div class="seg" id="archSort"><button type="button" data-s="name" class="on">A → Z</button><button type="button" data-s="n">Nhiều lá nhất</button></div>
+      <div class="apick" id="archPicked"></div>
+    </div>
+    <div id="archRows"></div>
+    <div class="actions afoot"><button class="btn" id="archClear" type="button">Bỏ chọn hết</button><button class="btn gold" id="archDone" type="button">Xong</button></div>
   </div>
 </div>
 
@@ -504,7 +541,7 @@ const S = {
   cfg: null, serverCfg: null, bundle: null, bundleIds: new Set(), cards: new Map(), pool: [], allowedSet: new Set(), ban: {},
   admin: false, filter: null, results: [], shown: 0, tab: 'search',
 };
-const defaultFilter = () => ({kinds:[], frames:[], abils:[], attrs:[], races:[], icons:[], bans:[], lvMin:'', lvMax:'', atkMin:'', atkMax:'', defMin:'', defMax:'', arch:'', sort:'name', nameOnly:false});
+const defaultFilter = () => ({kinds:[], frames:[], abils:[], attrs:[], races:[], icons:[], bans:[], lvMin:'', lvMax:'', atkMin:'', atkMax:'', defMin:'', defMax:'', archs:[], archSup:true, sort:'name', nameOnly:false});
 const FILTER_LISTS = ['kinds', 'frames', 'abils', 'attrs', 'races', 'icons', 'bans'];
 // Đọc bộ lọc đã lưu (kể cả định dạng cũ: mỗi nhóm chỉ 1 giá trị)
 function loadFilter(raw){
@@ -512,6 +549,7 @@ function loadFilter(raw){
   const old = {kind:'kinds', frame:'frames', ability:'abils', attr:'attrs', race:'races', icon:'icons'};
   for (const [o, n] of Object.entries(old)) if (typeof raw[o] === 'string' && raw[o]) f[n] = [raw[o]];
   if (typeof raw.ban === 'string' && raw.ban) f.bans = raw.ban === '012' ? ['0', '1', '2'] : [raw.ban];
+  if (typeof raw.arch === 'string' && raw.arch.trim()) f.archs = raw.arch.split(',').map(a => a.trim()).filter(Boolean);   // bản cũ: ô gõ tay, cách nhau dấu phẩy
   for (const k of Object.keys(f)) if (raw[k] !== undefined && (Array.isArray(f[k]) === Array.isArray(raw[k]))) f[k] = raw[k];
   return f;
 }
@@ -694,7 +732,8 @@ function filterCards(list, query, f){
   const lvMin = numOr(f.lvMin, -1), lvMax = numOr(f.lvMax, 99);
   const atkMin = numOr(f.atkMin, -Infinity), atkMax = numOr(f.atkMax, Infinity);
   const defMin = numOr(f.defMin, -Infinity), defMax = numOr(f.defMax, Infinity);
-  const archs = String(f.arch || '').split(',').map(norm).filter(Boolean);
+  const archs = (f.archs || []).map(norm).filter(Boolean), archSup = f.archSup !== false;
+  const archT = new Map();   // 0 = đúng tộc, 1 = lá hỗ trợ (nhắc tên tộc trong hiệu ứng)
   const hasLv = f.lvMin !== '' || f.lvMax !== '', hasAtk = f.atkMin !== '' || f.atkMax !== '', hasDef = f.defMin !== '' || f.defMax !== '';
   const monActive = f.frames.length || f.abils.length || f.attrs.length || f.races.length || hasLv || hasAtk || hasDef;
   const stActive = f.icons.length > 0;
@@ -717,7 +756,11 @@ function filterCards(list, query, f){
     const k = kindOf(c);
     if (kinds.length && !kinds.includes(k)) return false;
     if (bans.length && !bans.includes(copiesOf(c.id))) return false;
-    if (archs.length && !archs.includes(norm(c.archetype))) return false;
+    if (archs.length) {
+      if (archs.includes(norm(c.archetype))) archT.set(c, 0);
+      else if (archSup && archSupports(c, archs)) archT.set(c, 1);
+      else return false;
+    }
     if (k === 'monster') {
       if (f.frames.length && !f.frames.includes(c.frameType)) return false;
       if (f.abils.length && !f.abils.some(a => c.type.includes(a))) return false;
@@ -738,11 +781,25 @@ function filterCards(list, query, f){
     new: (a, b) => (b.tcg || '').localeCompare(a.tcg || '') || a.name.localeCompare(b.name),
     old: (a, b) => (a.tcg || '9').localeCompare(b.tcg || '9') || a.name.localeCompare(b.name),
   }[f.sort] || ((a, b) => a.name.localeCompare(b.name));
-  res.sort(words.length ? (a, b) => tier.get(a) - tier.get(b) || by(a, b) : by);
+  const at = archs.length ? (a, b) => archT.get(a) - archT.get(b) : () => 0;
+  res.sort(words.length ? (a, b) => tier.get(a) - tier.get(b) || at(a, b) || by(a, b) : (a, b) => at(a, b) || by(a, b));
   res.textHits = words.length ? res.filter(c => tier.get(c) === 2).length : 0;
+  res.supHits = archs.length ? res.filter(c => archT.get(c) === 1).length : 0;
   if (q) { const i = res.findIndex(c => (c._n || norm(c.name)) === q); if (i > 0) res.unshift(res.splice(i, 1)[0]); }   // tên trùng khớp lên đầu
   return res;
 }
+// Lá "hỗ trợ" một tộc: hiệu ứng nhắc tên tộc trong ngoặc kép, vd. "Spellbook" hay "Elemental HERO Neos" (định nghĩa tộc bài của Yugipedia).
+// Lưu sẵn mọi cụm từ liên tiếp (tối đa 6 chữ) trong các chuỗi ngoặc kép để tra nhanh.
+function archQuoteKeys(c){
+  if (c._aq) return c._aq;
+  const ks = new Set();
+  for (const m of String(c.desc || '').matchAll(/"([^"]+)"/g)) {
+    const w = norm(m[1]).split(' ');
+    for (let i = 0; i < w.length; i++) for (let j = i + 1; j <= Math.min(w.length, i + 6); j++) ks.add(w.slice(i, j).join(' '));
+  }
+  return (c._aq = ks);
+}
+function archSupports(c, archs){ const ks = archQuoteKeys(c); return archs.some(a => ks.has(a)); }
 function searchBase(){
   if (S.addMode && S.addSrc && S.addSrc !== 'all') {
     const col = store.cols.find(c => c.id === S.addSrc);
@@ -755,7 +812,7 @@ function runSearch(){
   const res = filterCards(base, $('#q').value, S.filter);
   S.results = res; S.shown = 0;
   $('#grid').replaceChildren();
-  $('#resultCount').textContent = `${res.length.toLocaleString('vi-VN')} / ${base.length.toLocaleString('vi-VN')} lá` + (res.textHits ? ` · ${res.textHits.toLocaleString('vi-VN')} lá khớp trong hiệu ứng (xếp sau)` : '');
+  $('#resultCount').textContent = `${res.length.toLocaleString('vi-VN')} / ${base.length.toLocaleString('vi-VN')} lá` + (res.textHits ? ` · ${res.textHits.toLocaleString('vi-VN')} lá khớp trong hiệu ứng (xếp sau)` : '') + (res.supHits ? ` · ${res.supHits.toLocaleString('vi-VN')} lá hỗ trợ tộc (xếp sau)` : '');
   $('#empty').classList.toggle('hidden', res.length > 0 || !S.pool.length);
   renderMore();
   renderChips();
@@ -834,9 +891,10 @@ function renderChips(){
   if (f.lvMin !== '' || f.lvMax !== '') add('Cấp', [`${f.lvMin || 0}–${f.lvMax || '∞'}`]);
   if (f.atkMin !== '' || f.atkMax !== '') add('ATK', [`${f.atkMin || 0}–${f.atkMax || '∞'}`]);
   if (f.defMin !== '' || f.defMax !== '') add('DEF', [`${f.defMin || 0}–${f.defMax || '∞'}`]);
-  if (f.arch) add('', [f.arch]);
   add('', f.bans.map(b => BAN_SHORT[b]));
+  for (const a of f.archs) chips.push(el('button', {class:'chip rm', type:'button', title:'Bỏ lọc tộc này', onclick:() => { removeArch(a); }}, el('b', {}, a), f.archSup ? ' +hỗ trợ' : '', el('span', {class:'xx'}, '×')));
   $('#activeChips').replaceChildren(...chips);
+  $('#openArchQuick').textContent = f.archs.length ? `Tộc bài (${f.archs.length})` : 'Tộc bài';
   $('#filterDot').classList.toggle('hidden', !chips.length);
 }
 
@@ -854,10 +912,10 @@ function buildFilterOptions(){
     icons: Object.entries(ICON),
     bans: [['0', 'Cấm'], ['1', 'Giới hạn'], ['2', 'Bán giới hạn'], ['3', 'Không giới hạn']],
   };
-  $('#archList').replaceChildren(...[...archs].sort().map(a => el('option', {value:a})));
+  S.archIdx = null;
   writeFilterUI();
 }
-const FMAP = {lvMin:'#fLvMin', lvMax:'#fLvMax', atkMin:'#fAtkMin', atkMax:'#fAtkMax', defMin:'#fDefMin', defMax:'#fDefMax', arch:'#fArch', sort:'#fSort'};
+const FMAP = {lvMin:'#fLvMin', lvMax:'#fLvMax', atkMin:'#fAtkMin', atkMax:'#fAtkMax', defMin:'#fDefMin', defMax:'#fDefMax', sort:'#fSort'};
 function writeFilterUI(){
   const f = S.filter;
   document.querySelectorAll('#filterSheet .fg').forEach(g => {
@@ -871,6 +929,10 @@ function writeFilterUI(){
   });
   for (const [k, s2] of Object.entries(FMAP)) $(s2).value = f[k];
   $('#fDesc').checked = !!f.nameOnly;
+  $('#fArchSup').checked = f.archSup !== false;
+  $('#archSel').replaceChildren(
+    ...f.archs.map(a => el('button', {class:'fc on', type:'button', title:'Bỏ chọn', onclick:() => removeArch(a)}, a, el('span', {class:'xx'}, '×'))),
+    el('button', {class:'fc add', type:'button', id:'openArch', onclick:openArchPicker}, f.archs.length ? '+ Thêm tộc' : '+ Chọn tộc bài'));
   // Chỉ hiện nhóm lọc liên quan tới loại bài đang chọn
   const showMon = !f.kinds.length || f.kinds.includes('monster');
   const showSt = !f.kinds.length || f.kinds.includes('spell') || f.kinds.includes('trap');
@@ -887,7 +949,7 @@ function initFilterUI(){
   try { S.filter = loadFilter(JSON.parse(localStorage.getItem(LS_FILTER) || '{}')); } catch(e) { S.filter = defaultFilter(); }
   $('#openFilter').onclick = () => { writeFilterUI(); show('#filterSheet'); };
   $('#filterSheet').addEventListener('click', e => {
-    const b = e.target.closest('.fc'); if (!b) return;
+    const b = e.target.closest('.fc'); if (!b || !b.closest('.fg')) return;
     const key = b.closest('.fg').dataset.key, v = b.dataset.v, arr = S.filter[key];
     const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v);
     // Bỏ chọn loại bài thì xóa luôn các lọc không còn áp dụng
@@ -900,6 +962,76 @@ function initFilterUI(){
   $('#filterSheet').addEventListener('input', e => { if (e.target.closest('.form')) { readFilterUI(); debouncedSearch(); } });
   $('#filterSheet').addEventListener('change', e => { if (e.target.closest('.form')) { readFilterUI(); runSearch(); } });
   $('#resetFilter').onclick = () => { S.filter = defaultFilter(); saveFilter(); writeFilterUI(); runSearch(); };
+  $('#openArchQuick').onclick = openArchPicker;
+  $('#fArchSup').onchange = e => { S.filter.archSup = e.target.checked; saveFilter(); runSearch(); };
+  initArchPicker();
+}
+
+/* ================= Chọn tộc bài (Archetype) ================= */
+// Đếm số lá của từng tộc trong card pool và số lá hỗ trợ (nhắc tên tộc)
+function archIndex(){
+  if (S.archIdx && S.archIdx.pool === S.pool && S.archIdx.n === S.pool.length) return S.archIdx;
+  const mem = new Map();
+  for (const c of S.pool) if (c.archetype) mem.set(c.archetype, (mem.get(c.archetype) || 0) + 1);
+  const list = [...mem.keys()].map(a => ({a, na:norm(a), n:mem.get(a), sup:0}));
+  const byKey = new Map(list.map(x => [x.na, x]));
+  // Lá hỗ trợ: hiệu ứng nhắc tên tộc trong ngoặc kép, nhưng lá không thuộc tộc đó
+  for (const c of S.pool) {
+    const own = norm(c.archetype);
+    for (const k of archQuoteKeys(c)) { const it = byKey.get(k); if (it && k !== own) it.sup++; }
+  }
+  S.archIdx = {pool:S.pool, n:S.pool.length, list, byKey};
+  return S.archIdx;
+}
+S.archSort = 'name';
+function openArchPicker(){
+  $('#archQ').value = '';
+  renderArchPicker();
+  show('#archSheet');
+  $('#archSheet .sheet').scrollTop = 0;
+}
+function toggleArch(a){
+  const arr = S.filter.archs, i = arr.findIndex(x => norm(x) === norm(a));
+  if (i >= 0) arr.splice(i, 1); else arr.push(a);
+  saveFilter(); writeFilterUI(); renderArchPicker(); debouncedSearch();
+}
+function removeArch(a){
+  const arr = S.filter.archs, i = arr.findIndex(x => norm(x) === norm(a));
+  if (i >= 0) arr.splice(i, 1);
+  saveFilter(); writeFilterUI(); runSearch();
+  if (!$('#archSheet').classList.contains('hidden')) renderArchPicker();
+}
+function renderArchPicker(){
+  const idx = archIndex(), q = norm($('#archQ').value), words = q ? q.split(' ') : [];
+  const picked = new Set(S.filter.archs.map(norm));
+  let rows = idx.list.filter(x => words.every(w => x.na.includes(w)));
+  // Gõ chữ: tộc bắt đầu bằng chữ đó lên trước
+  const starts = x => q && (x.na.startsWith(q) || x.na.split(' ').some(p => p.startsWith(words[0]))) ? 0 : 1;
+  rows.sort((x, y) => starts(x) - starts(y) || (S.archSort === 'n' ? y.n - x.n : 0) || x.a.localeCompare(y.a));
+  $('#archSort').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === S.archSort));
+  $('#archPicked').replaceChildren(...S.filter.archs.map(a => el('button', {class:'fc on', type:'button', onclick:() => toggleArch(a)}, a, el('span', {class:'xx'}, ' ×'))));
+  const frag = document.createDocumentFragment();
+  for (const x of rows) frag.append(el('button', {class:'arow' + (picked.has(x.na) ? ' on' : ''), type:'button', 'data-a':x.a, onclick:() => toggleArch(x.a)},
+    el('span', {class:'ck'}, picked.has(x.na) ? '✓' : ''), el('span', {class:'an'}, x.a),
+    el('span', {class:'ac'}, `${x.n} lá` + (x.sup ? ` · ${x.sup} hỗ trợ` : ''))));
+  if (!rows.length) frag.append(el('div', {class:'empty', style:'padding:22px 6px'}, 'Không có tộc nào khớp. Thử gõ ít chữ hơn, hoặc tìm theo tên lá ở ô tìm kiếm.'));
+  $('#archRows').replaceChildren(frag);
+  $('#archDone').textContent = S.filter.archs.length ? `Xong (${S.filter.archs.length})` : 'Xong';
+}
+function initArchPicker(){
+  $('#archQ').addEventListener('input', () => { renderArchPicker(); });
+  $('#archSort').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.archSort = b.dataset.s; renderArchPicker(); };
+  $('#archClear').onclick = () => { S.filter.archs = []; saveFilter(); writeFilterUI(); renderArchPicker(); runSearch(); };
+  $('#archDone').onclick = () => { closeModal('#archSheet'); runSearch(); };
+}
+// Từ trang chi tiết lá: xem cả tộc
+function showArchetype(a){
+  S.filter = defaultFilter(); S.filter.archs = [a]; saveFilter(); writeFilterUI();
+  $('#q').value = '';
+  for (const o of anyOpen().reverse()) hide('#' + o.id);
+  if (S.tab !== 'search') setTab('search');
+  runSearch(); window.scrollTo(0, 0);
+  toast(`Đang lọc tộc ${a} (gồm cả lá hỗ trợ)`);
 }
 let searchT;
 function debouncedSearch(){ clearTimeout(searchT); searchT = setTimeout(runSearch, 180); }
@@ -989,7 +1121,8 @@ function renderDetail(){
   const row = (k2, v) => { if (v != null && v !== '') kv.push(el('dt', {}, k2), el('dd', {}, v)); };
   if (k === 'monster') row('Type', c.race || null);
   if (c.scale != null) row('Scale', c.scale);
-  row('Archetype', c.archetype);
+  if (c.archetype) row('Archetype', S.addMode || !$('#pickPage').classList.contains('hidden') ? c.archetype
+    : el('button', {class:'alink', type:'button', onclick:() => showArchetype(c.archetype)}, c.archetype + ' — xem cả tộc ›'));
   row('Ra mắt TCG', c.tcg);
   row('Passcode', c.id);
 
@@ -2327,6 +2460,7 @@ const HELP = [
     ['Gõ tên lá, <b>tên tộc</b> hoặc <b>chữ trong hiệu ứng</b> vào ô <b>Tìm tên bài…</b> (tiếng Anh, gõ một phần cũng được). Lá khớp tên lên đầu, rồi đến lá cùng tộc, cuối cùng là lá có chữ đó trong hiệu ứng. Ví dụ gõ <i>spellbook</i> ra cả các quái “… of Prophecy”. Muốn chỉ tìm theo tên: Bộ lọc → <b>Chỉ tìm theo tên lá</b>.',
       'Ký hiệu banlist trên ảnh: <b>⊘</b> đỏ = Cấm, <b>1</b> = Giới hạn, <b>2</b> = Bán giới hạn. Không có ký hiệu = được 3 bản.',
       '<b>Bộ lọc</b>: chọn được nhiều mục trong cùng một nhóm, vd. Attribute <b>DARK + LIGHT</b>, Type <b>Dragon + Warrior</b>. Lọc theo Card type, Monster card type, Ability (Tuner, Flip…), Spell/Trap type, Level/Rank, ATK/DEF, archetype, banlist. Bấm <b>Xóa lọc</b> để bỏ hết.',
+      '<b>Archetype (tộc bài)</b>: trong Bộ lọc bấm <b>+ Chọn tộc bài</b>, gõ vài chữ (vd. <i>six sam</i>, <i>hero</i>) rồi chạm để chọn — chọn được nhiều tộc. Mỗi tộc ghi số lá trong pool. Bật <b>Gồm cả lá hỗ trợ</b> để ra thêm các lá có nhắc tên tộc trong hiệu ứng (xếp sau). Bỏ một tộc: chạm dấu × trên thẻ tộc ở dưới ô tìm kiếm. Trong trang chi tiết lá, chạm vào tên tộc để xem cả tộc.',
       'Chạm vào một lá để xem chi tiết. <b>Vuốt trái/phải</b> để sang lá khác, nút <b>←</b> hoặc <b>Back</b> để quay lại.',
       'Thông tin trên lá giữ nguyên tiếng Anh như lá thật. Ở phần <b>Hiệu ứng</b>, bấm <b>Song ngữ</b> để xem thêm bản dịch tiếng Việt (bản tiếng Anh ở trên là chuẩn; hiện mới dịch một phần các lá).']],
   ['💡 Lối chơi (138 deck mẫu)',

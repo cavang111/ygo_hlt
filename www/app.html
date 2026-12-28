@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
-<meta name="app-version" content="2026122808">
+<meta name="app-version" content="2026122809">
 <meta name="description" content="Tra cứu thẻ bài theo card pool và banlist riêng của nhóm">
 <title>HLTmemories</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -702,7 +702,8 @@ function filterCards(list, query, f){
   const bans = f.bans.map(Number);
   const res = list.filter(c => {
     if (words.length) {
-      const hay = c._n || (c._n = norm(c.name));
+      if (!c._n) c._n = norm(c.name);
+      const hay = c._na || (c._na = c._n + ' ' + norm(c.archetype || ''));   // tìm theo tên lá và tên tộc (vd. "spellbook" ra cả các quái "… of Prophecy")
       let ok = words.every(w => hay.includes(w));
       if (!ok && f.desc) { const d = c._d || (c._d = norm(c.desc)); ok = words.every(w => d.includes(w)); }
       if (!ok) return false;
@@ -732,7 +733,7 @@ function filterCards(list, query, f){
     old: (a, b) => (a.tcg || '9').localeCompare(b.tcg || '9') || a.name.localeCompare(b.name),
   }[f.sort] || ((a, b) => a.name.localeCompare(b.name));
   res.sort(by);
-  if (q) { const i = res.findIndex(c => c._n === q); if (i > 0) res.unshift(res.splice(i, 1)[0]); }   // tên trùng khớp lên đầu
+  if (q) { const i = res.findIndex(c => (c._n || norm(c.name)) === q); if (i > 0) res.unshift(res.splice(i, 1)[0]); }   // tên trùng khớp lên đầu
   return res;
 }
 function searchBase(){
@@ -2316,7 +2317,7 @@ const HELP = [
       'Trong deck vừa tạo, bấm <b>💡 Gợi ý theo chủ bài</b> để xem lá nên thêm, lá không nên ghép và điểm yếu.',
       'Chỉnh deck theo bài bạn có, rồi <b>Chia sẻ</b> mã cho bạn bè hoặc xuất file <b>.ydk</b> để chơi trên EDOPro / YGOPRODeck.']}],
   ['🔎 Tra cứu lá bài',
-    ['Gõ tên lá vào ô <b>Tìm tên bài…</b> (tên tiếng Anh, gõ một phần cũng được).',
+    ['Gõ tên lá hoặc <b>tên tộc</b> vào ô <b>Tìm tên bài…</b> (tiếng Anh, gõ một phần cũng được). Ví dụ gõ <i>spellbook</i> sẽ ra cả các quái “… of Prophecy” của tộc Spellbook.',
       'Ký hiệu banlist trên ảnh: <b>⊘</b> đỏ = Cấm, <b>1</b> = Giới hạn, <b>2</b> = Bán giới hạn. Không có ký hiệu = được 3 bản.',
       '<b>Bộ lọc</b>: chọn được nhiều mục trong cùng một nhóm, vd. Attribute <b>DARK + LIGHT</b>, Type <b>Dragon + Warrior</b>. Lọc theo Card type, Monster card type, Ability (Tuner, Flip…), Spell/Trap type, Level/Rank, ATK/DEF, archetype, banlist. Bấm <b>Xóa lọc</b> để bỏ hết.',
       'Chạm vào một lá để xem chi tiết. <b>Vuốt trái/phải</b> để sang lá khác, nút <b>←</b> hoặc <b>Back</b> để quay lại.',
@@ -2361,7 +2362,7 @@ const HELP = [
       'Dùng được khi không có mạng. Trên iPhone/web, muốn xem hình lúc offline: tab <b>Thông tin</b> → <b>Tải hết hình để xem offline</b> (khoảng 100 MB, dùng Wi-Fi).']],
   ['❓ Câu hỏi thường gặp',
     ['<b>Không thấy lối chơi / banlist mới?</b> Mở app lúc có mạng, đợi khoảng 5 phút rồi mở lại.',
-      '<b>Lá báo “không có trong card pool”?</b> Format chỉ gồm lá TCG trước 11/07/2014 và support của các tộc cũ ra đến 01/03/2016 (6.405 lá).',
+      '<b>Lá báo “không có trong card pool”?</b> Format chỉ gồm lá TCG trước 11/07/2014 và support của các tộc cũ ra đến 01/03/2016 (số lá xem ở tab <b>Thông tin</b>).',
       '<b>Hiệu ứng khác với lá mình có?</b> App dùng card text tiếng Anh hiện hành của YGOPRODeck; một số lá có thể khác bản in năm đó.',
       '<b>Lỡ xóa deck?</b> Không khôi phục được. Nên chia sẻ mã deck quan trọng cho chính mình qua Zalo để giữ bản sao.']],
 ];

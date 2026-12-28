@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
-<meta name="app-version" content="2026122806">
+<meta name="app-version" content="2026122807">
 <meta name="description" content="Tra cứu thẻ bài theo card pool và banlist riêng của nhóm">
 <title>HLTmemories</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -372,7 +372,7 @@ table.rules td:first-child{color:var(--mute);width:42%}
   <button data-tab="decks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="12" height="16" rx="2"/><path d="M5 6v13a2 2 0 0 0 2 2h9"/></svg>Deck</button>
   <button data-tab="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>Lối chơi</button>
   <button data-tab="banlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>Banlist</button>
-  <button data-tab="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg>Luật</button>
+  <button data-tab="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg>Thông tin</button>
 </nav>
 
 <!-- Bộ lọc (chọn nhiều) -->
@@ -2339,15 +2339,15 @@ const HELP = [
     ['Ở một deck hoặc bộ sưu tập, bấm <b>Chia sẻ</b>: lấy <b>mã chia sẻ</b> (bắt đầu bằng HLT1), <b>danh sách tên lá</b> (gửi Zalo cho dễ đọc) hoặc file <b>.ydk</b> (EDOPro, YGOPRODeck…).',
       'Người nhận vào tab <b>Deck</b> hoặc <b>Sưu tập</b> → <b>Nhập mã</b> → dán mã hoặc nội dung file .ydk (hoặc chọn file .ydk trên máy).',
       'Deck và bộ sưu tập lưu ngay trên máy bạn. Muốn chuyển sang máy khác thì dùng mã chia sẻ.']],
-  ['📜 Banlist & Luật',
+  ['📜 Banlist & Thông tin',
     ['Tab <b>Banlist</b>: các lá Cấm / Giới hạn / Bán giới hạn của format.',
-      'Tab <b>Luật</b>: card pool, luật thống nhất của nhóm (lượt đầu, 2v2, Battle Royal, “your opponent”, End Phase…) và các điều app tự kiểm tra khi build deck.',
-      'Người quản lý (có mã PIN) chỉnh card pool và banlist ở mục <b>Quản lý</b> cuối tab Luật.']],
+      'Tab <b>Thông tin</b>: card pool, luật thống nhất của nhóm (lượt đầu, 2v2, Battle Royal, “your opponent”, End Phase…) và các điều app tự kiểm tra khi build deck.',
+      'Người quản lý (có mã PIN) chỉnh card pool và banlist ở mục <b>Quản lý</b> cuối tab Thông tin.']],
   ['📲 Cài đặt & cập nhật',
     ['<b>iPhone / iPad</b>: mở <b>Safari</b> → vào <b>cavang111.github.io/ygo_hlt</b> → nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) → <b>Thêm vào MH chính</b> → <b>Thêm</b>.',
       '<b>Android</b>: mở <b>Chrome</b> → vào địa chỉ trên → <b>⋮</b> → <b>Thêm vào màn hình chính</b> / <b>Cài đặt ứng dụng</b>. Hoặc cài file APK ở trang Releases trên GitHub.',
       'App <b>tự cập nhật</b> mỗi lần mở khi có mạng, không cần cài lại. Nếu chưa thấy bản mới: tắt hẳn app rồi mở lại sau khoảng 5 phút.',
-      'Dùng được khi không có mạng. Trên iPhone/web, muốn xem hình lúc offline: tab <b>Luật</b> → <b>Tải hết hình để xem offline</b> (khoảng 100 MB, dùng Wi-Fi).']],
+      'Dùng được khi không có mạng. Trên iPhone/web, muốn xem hình lúc offline: tab <b>Thông tin</b> → <b>Tải hết hình để xem offline</b> (khoảng 100 MB, dùng Wi-Fi).']],
   ['❓ Câu hỏi thường gặp',
     ['<b>Không thấy lối chơi / banlist mới?</b> Mở app lúc có mạng, đợi khoảng 5 phút rồi mở lại.',
       '<b>Lá báo “không có trong card pool”?</b> Format chỉ gồm lá TCG trước 11/07/2014 và support của các tộc cũ ra đến 01/03/2016 (6.405 lá).',

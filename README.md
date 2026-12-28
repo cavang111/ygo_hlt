@@ -1,11 +1,20 @@
 # HLTmemories
 
-App tra cứu bài và build deck Yu-Gi-Oh! cho nhóm, theo format **Classic 2014 · No Pendulum · No Link** (lá trước thời ARC-V + support của các tộc bài cũ ra đến 01/03/2016, banlist TCG 7/2014).
-Có sẵn card pool 7.055 lá và banlist riêng của nhóm. App dùng được khi không có mạng và tự cập nhật.
+App tra cứu bài và build deck Yu-Gi-Oh! cho nhóm, theo format **Classic 2014 · No Pendulum · No Link**: lá TCG trước thời ARC-V (trước 11/07/2014) cộng support của các tộc bài cũ ra đến 01/03/2016, banlist TCG 7/2014 có chỉnh theo nhóm.
+Card pool **6.405 lá**, **132 lối chơi mẫu** đã test, gợi ý lá theo chủ bài. Dùng được khi không có mạng và tự cập nhật.
+
+> Trong app có sẵn **Hướng dẫn sử dụng**: bấm nút **?** ở góc trên, hoặc vào tab **Luật** → **📖 Hướng dẫn sử dụng app**.
 
 ---
 
 ## Cài app
+
+### iPhone / iPad
+1. Mở **Safari** (bắt buộc dùng Safari, không dùng Chrome hay trình duyệt trong Zalo/Messenger), vào **https://cavang111.github.io/ygo_hlt/**
+2. Đợi trang tải xong (thấy danh sách lá bài).
+3. Bấm nút **Chia sẻ** (ô vuông có mũi tên lên, ở thanh dưới hoặc thanh trên) → kéo xuống chọn **Thêm vào MH chính** → **Thêm**.
+4. Mở app **HLTmemories** từ màn hình chính (biểu tượng giống app thường, mở toàn màn hình).
+5. Muốn xem hình khi không có mạng: tab **Luật** → **Tải hết hình để xem offline** (khoảng 100 MB, dùng Wi-Fi).
 
 ### Android, cách dễ nhất (không cần tải file)
 1. Mở **Chrome**, vào **https://cavang111.github.io/ygo_hlt/**
@@ -18,53 +27,65 @@ Có sẵn card pool 7.055 lá và banlist riêng của nhóm. App dùng được
 3. Tải xong thì **không giải nén**. Bấm **Mở** ở thông báo tải xuống, hoặc vào ứng dụng **Tệp** → **Tải xuống** → **HLTmemories.apk**.
 4. Máy hỏi "Cài ứng dụng không rõ nguồn gốc" thì cho phép. Nếu Play Protect cảnh báo, bấm **Vẫn cài đặt**.
 
-### iPhone / iPad
-1. Mở **Safari** (bắt buộc dùng Safari), vào **https://cavang111.github.io/ygo_hlt/**
-2. Bấm nút **Chia sẻ** (ô vuông có mũi tên lên) → **Thêm vào MH chính** → **Thêm**.
-3. Muốn xem hình khi không có mạng: vào tab **Luật** → **Tải hết hình để xem offline** (khoảng 100 MB, dùng Wi-Fi).
+**Cập nhật:** app tự cập nhật mỗi lần mở lúc có mạng, không cần cài lại. Nếu chưa thấy bản mới, tắt hẳn app rồi mở lại sau khoảng 5 phút.
 
-**Cập nhật:** app tự cập nhật mỗi lần mở lúc có mạng, không cần cài lại.
+---
+
+## Bắt đầu nhanh
+1. Tab **Lối chơi** → gõ tên deck hoặc tên lá bạn thích (vd. `Junk Synchron`, `burn`).
+2. Mở một lối chơi → đọc hướng dẫn combo → **＋ Tạo deck từ mẫu**.
+3. Trong deck, bấm **💡 Gợi ý theo chủ bài** để xem lá nên thêm, lá không nên ghép và điểm yếu.
+4. Chỉnh theo bài bạn có, rồi **Chia sẻ** mã cho bạn bè hoặc xuất file **.ydk**.
 
 ---
 
 ## Cách dùng
 
 ### Tra cứu
-- Gõ tên lá để tìm. Mỗi lá hiện luôn tình trạng banlist: ⊘ đỏ là **Cấm**, **1** là Giới hạn, **2** là Bán giới hạn.
-- **Bộ lọc**: chọn được **nhiều mục cùng lúc** trong mỗi nhóm (ví dụ Hệ **Ám + Quang**, Tộc **Rồng + Chiến binh**). Lọc được theo loại bài, loại quái, Tuner/Flip…, kiểu Phép/Bẫy, cấp, ATK/DEF, archetype, banlist.
+- Gõ tên lá (tiếng Anh, gõ một phần cũng được). Ký hiệu banlist trên ảnh: **⊘** đỏ là **Cấm**, **1** là Giới hạn, **2** là Bán giới hạn.
+- **Bộ lọc**: chọn được **nhiều mục cùng lúc** trong mỗi nhóm (vd. Attribute **DARK + LIGHT**, Type **Dragon + Warrior**). Lọc theo Card type, Monster card type, Ability (Tuner, Flip…), Spell/Trap type, Level/Rank, ATK/DEF, archetype, banlist.
 - Chạm vào một lá để xem chi tiết. **Vuốt trái/phải** để sang lá khác, nút **←** hoặc **Back** để quay lại.
+- Thông tin lá giữ nguyên tiếng Anh như lá thật. Ở phần **Hiệu ứng**, bấm **Song ngữ** để xem thêm bản dịch tiếng Việt tham khảo (bản tiếng Anh là chuẩn; hiện mới dịch một phần).
+
+### Lối chơi
+- 132 deck mẫu: Meta, Vui, theo Type/Attribute, Cầu may, Hiếm/Độc lạ, Burn, Kiểm soát, Combo, Thắng đặc biệt.
+- Ô tìm kiếm tìm theo tên deck, kiểu chơi hoặc **tên lá có trong deck**. Lọc theo nhóm, chế độ **1v1 / 2v2 / Battle Royal** và độ ổn định.
+- Mỗi lối chơi có hướng dẫn combo, kết quả bốc thử 40.000 tay bài, lá mở đầu và card list. Bấm **＋ Tạo deck từ mẫu** hoặc **Xuất .ydk**.
+- Đang xem một lá, bấm **💡 Lối chơi (n)** để xem các deck mẫu có dùng lá đó.
 
 ### Bộ sưu tập
-- Ở trang chi tiết lá: **♡ Yêu thích** để lưu nhanh, **📁 Sưu tập** để thêm vào một hoặc nhiều bộ tự tạo ("Trừ điểm gốc", "Xyz NO", "Fusion HERO"…).
-- Tab **Sưu tập** cho xem, đổi tên, xóa bộ sưu tập và **tạo deck từ một bộ**. Mục **Xếp hạng** cho biết lá nào có mặt trong nhiều bộ nhất.
+- Ở trang chi tiết lá: **♡ Yêu thích** để lưu nhanh, **📁 Sưu tập** để thêm vào một hoặc nhiều bộ tự tạo.
+- Tab **Sưu tập** cho xem, đổi tên, xóa, chia sẻ bộ sưu tập và **tạo deck từ một bộ**. Mục **Xếp hạng** cho biết lá nào có mặt trong nhiều bộ nhất.
 
-### Build deck (giống app Yugipedia)
-1. Tab **Deck** → **＋ Deck mới** → đặt tên.
-2. Trong deck, bấm nút **＋** màu vàng ở góc dưới. Màn hình Tra cứu chuyển sang **chế độ thêm lá**:
-   - chọn **Thêm vào Main** hoặc **Thêm vào Side** (quái Fusion/Synchro/Xyz tự vào Extra);
-   - chọn nguồn **Tất cả lá** hoặc một **bộ sưu tập** của bạn;
-   - tìm/lọc như bình thường, bấm **＋** trên lá để thêm. Số màu xanh trên ảnh là số bản đã có trong deck.
-   Bấm **Xong** (hoặc Back) để quay lại deck.
-3. Trong deck, chạm vào một lá để **+1 / −1 bản**, **chuyển xuống Side** hoặc xem chi tiết.
-4. Thanh trên cùng: **✎ đổi tên · chia sẻ/xuất · nhân bản · thử bốc bài · xóa**.
-5. App **tự kiểm tra deck theo luật của nhóm**: Main 40–60 / Extra ≤15 / Side ≤15, số bản theo banlist (tính gộp cả 3 phần), lá phải có trong card pool.
-6. **Chia sẻ/Xuất**: mã chia sẻ cho bạn bè, danh sách tên lá (gửi Zalo), hoặc file **.ydk** (YGOPRODeck, EDOPro…).
+### Build deck
+1. Tab **Deck** → **＋ Deck mới** → đặt tên (hoặc tạo từ Lối chơi, nhập mã, nhập .ydk).
+2. Bấm nút **＋** màu vàng ở góc dưới. Màn hình Tra cứu chuyển sang **chế độ thêm lá**: chọn **Thêm vào Main** hoặc **Thêm vào Side** (quái Fusion/Synchro/Xyz tự vào Extra), chọn nguồn **Tất cả lá** hoặc một bộ sưu tập, bấm **＋** trên lá rồi chọn số bản **0–3**. Bấm **Xong** để quay lại deck.
+3. Trong deck, chạm vào một lá để đổi số bản (0 = bỏ khỏi deck), chuyển xuống Side hoặc xem chi tiết.
+4. Thanh trên cùng: **đổi tên · chia sẻ/xuất · nhân bản · thử bốc bài · xóa**.
+5. App **tự kiểm tra deck theo luật của nhóm**: Main 40–60, Extra ≤ 15, Side ≤ 15, số bản theo banlist (tính gộp cả 3 phần), lá phải có trong card pool.
+
+### Gợi ý theo chủ bài
+- Trong một deck, bấm **💡 Gợi ý theo chủ bài**, chọn **1–3 chủ bài** (chạm lá trong deck hoặc tìm trong card pool; chưa chọn thì app tự đoán).
+- **Nên thêm**: lá hợp với chủ bài, có ghi lý do (cùng tộc, được nhắc tên trong hiệu ứng, đi chung trong deck mẫu, hợp cơ chế như burn / dùng mộ / bỏ bài / token…). Bấm **+M / +E / +S** để thêm thẳng vào Main / Extra / Side.
+- **Lối chơi**: deck mẫu có dùng chủ bài. **Không nên ghép**: lá chặn luôn cả bạn (có nút **Bỏ** nếu đang ở trong deck). **Điểm yếu**: lá đối thủ hay dùng và lá Side để gỡ.
+- Gợi ý chỉ để tham khảo, bạn tự chọn lá hợp với cách chơi của mình.
 
 ### Chia sẻ với bạn bè
-- Ở một bộ sưu tập hoặc deck, bấm **Chia sẻ** để lấy mã (bắt đầu bằng `HLT1`), rồi gửi qua Zalo/Messenger.
-- Người nhận vào tab **Sưu tập** hoặc **Deck** → **Nhập mã** → dán vào. Ở đó cũng nhập được file **.ydk**.
+- Ở một deck hoặc bộ sưu tập, bấm **Chia sẻ**: mã chia sẻ (bắt đầu bằng `HLT1`), danh sách tên lá (gửi Zalo) hoặc file **.ydk** (EDOPro, YGOPRODeck…).
+- Người nhận vào tab **Deck** hoặc **Sưu tập** → **Nhập mã** → dán mã hoặc nội dung file .ydk.
 
 ### Banlist & Luật
 - Tab **Banlist**: danh sách Cấm / Giới hạn / Bán giới hạn.
-- Tab **Luật**: luật của format và các điều app tự kiểm tra khi build deck.
+- Tab **Luật**: card pool, luật thống nhất của nhóm (lượt đầu, 2v2, Battle Royal, End Phase…), các điều app tự kiểm tra khi build deck, và nút **Hướng dẫn sử dụng app**.
 
 ---
 
 ## Câu hỏi thường gặp
-- **Máy báo "định dạng tập tin không được hỗ trợ":** bạn đã tải nhầm "Source code" hoặc đã giải nén. Làm lại theo phần *Cài file APK*, hoặc dùng cách *không cần tải file*.
-- **Không thấy banlist mới:** mở app lúc có mạng. Sau khi admin cập nhật, có thể mất khoảng 5 phút.
-- **Bộ sưu tập và deck lưu ở đâu?** Trên chính máy của bạn. Muốn chuyển sang máy khác thì dùng **Chia sẻ** để lấy mã rồi nhập ở máy kia.
-- **Nội dung hiệu ứng** là bản tiếng Anh hiện hành của YGOPRODeck, có thể khác card text thời đó.
+- **iPhone không thấy "Thêm vào MH chính":** bạn đang mở bằng Chrome hoặc trình duyệt trong Zalo. Copy link, mở bằng **Safari** rồi làm lại.
+- **Máy Android báo "định dạng tập tin không được hỗ trợ":** bạn đã tải nhầm "Source code" hoặc đã giải nén. Làm lại theo phần *Cài file APK*, hoặc dùng cách *không cần tải file*.
+- **Không thấy lối chơi / banlist mới:** mở app lúc có mạng, đợi khoảng 5 phút rồi mở lại.
+- **Bộ sưu tập và deck lưu ở đâu?** Trên chính máy của bạn. Muốn chuyển sang máy khác thì dùng **Chia sẻ** để lấy mã rồi nhập ở máy kia. Lỡ xóa thì không khôi phục được.
+- **Nội dung hiệu ứng** là bản tiếng Anh hiện hành của YGOPRODeck, có thể khác card text in năm đó.
 
 ---
 

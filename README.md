@@ -44,6 +44,7 @@ Card pool **6.482 lá**, **138 lối chơi mẫu** đã test, gợi ý lá theo 
 ### Tra cứu
 - Gõ tên lá, tên tộc hoặc chữ có trong hiệu ứng (tiếng Anh, gõ một phần cũng được). Lá khớp tên lên đầu, rồi lá cùng tộc, cuối cùng là lá có chữ đó trong hiệu ứng; vd. `spellbook` ra cả các quái "… of Prophecy". Muốn chỉ tìm theo tên: **Bộ lọc** → **Chỉ tìm theo tên lá**. Ký hiệu banlist trên ảnh: **⊘** đỏ là **Cấm**, **1** là Giới hạn, **2** là Bán giới hạn.
 - **Bộ lọc**: chọn được **nhiều mục cùng lúc** trong mỗi nhóm (vd. Attribute **DARK + LIGHT**, Type **Dragon + Warrior**). Lọc theo Card type, Monster card type, Ability (Tuner, Flip…), Spell/Trap type, Level/Rank, ATK/DEF, archetype, banlist.
+- **Tộc bài (Archetype)**: bấm nút **Tộc bài** cạnh ô tìm kiếm (hoặc trong Bộ lọc), gõ vài chữ như `six sam`, `hero` rồi chạm để chọn — chọn được nhiều tộc, mỗi tộc ghi số lá. Mặc định ra cả **lá hỗ trợ** (hiệu ứng có nhắc tên tộc, xếp sau); tắt trong Bộ lọc nếu chỉ muốn đúng tộc. Bỏ một tộc: chạm **×** trên thẻ tộc. Trong trang chi tiết lá, chạm tên tộc để xem cả tộc.
 - Chạm vào một lá để xem chi tiết. **Vuốt trái/phải** để sang lá khác, nút **←** hoặc **Back** để quay lại.
 - Thông tin lá giữ nguyên tiếng Anh như lá thật. Ở phần **Hiệu ứng**, bấm **Song ngữ** để xem thêm bản dịch tiếng Việt tham khảo (bản tiếng Anh là chuẩn; hiện mới dịch một phần).
 

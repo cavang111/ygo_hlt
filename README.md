@@ -75,6 +75,13 @@ Card pool **6.482 lá**, **138 lối chơi mẫu** đã test, gợi ý lá theo 
 - Ở một deck hoặc bộ sưu tập, bấm **Chia sẻ**: mã chia sẻ (bắt đầu bằng `HLT1`), danh sách tên lá (gửi Zalo) hoặc file **.ydk** (EDOPro, YGOPRODeck…).
 - Người nhận vào tab **Deck** hoặc **Sưu tập** → **Nhập mã** → dán mã hoặc nội dung file .ydk.
 
+### Đấu (tính LP, đồng xu, xúc xắc)
+- Bấm **⚔** ở góc trên (cạnh dấu **?**) hoặc nút **Đấu** trong tab Thông tin.
+- Chọn kiểu đấu: **1 đấu 1**, **2 đấu 2** (mỗi người LP riêng, lượt A → B → A → B), **Battle Royal** 3–4 người. Gõ tên, chọn ai đi trước hoặc bốc ngẫu nhiên. Mỗi người **4.000 LP** theo luật nhóm.
+- Chạm ô một người rồi bấm **−500 / −1.000 / −1.500 / −2.000**, hoặc gõ số rồi **− Trừ LP** / **+ Cộng LP**; **½** trả một nửa LP. Ai về 0 thì ghi **Hết LP**, app tự báo người/đội thắng.
+- Thanh **Lượt** ghi lượt mấy, của ai, đang ở phase nào (Draw → Standby → Main 1 → Battle → Main 2 → End) và nhắc luật cho phase đó. Có **🪙 Đồng xu** (1–3 đồng), **🎲 Xúc xắc** (1–2 viên), **↶ Hoàn tác**, **📜 Lịch sử** và đồng hồ ván (chạm để tạm dừng).
+- Ván đang đấu được lưu lại: thoát app mở lại vẫn còn.
+
 ### Banlist & Thông tin
 - Tab **Banlist**: danh sách Cấm / Giới hạn / Bán giới hạn.
 - Tab **Thông tin**: card pool, luật thống nhất của nhóm (lượt đầu, 2v2, Battle Royal, End Phase…), các điều app tự kiểm tra khi build deck, và nút **Hướng dẫn sử dụng app**.

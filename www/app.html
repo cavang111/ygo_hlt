@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
-<meta name="app-version" content="2026122809">
+<meta name="app-version" content="2026122810">
 <meta name="description" content="Tra cứu thẻ bài theo card pool và banlist riêng của nhóm">
 <title>HLTmemories</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -395,7 +395,7 @@ table.rules td:first-child{color:var(--mute);width:42%}
       <label class="full">Sắp xếp<select id="fSort">
         <option value="name">Tên A→Z</option><option value="atk">ATK cao → thấp</option><option value="def">DEF cao → thấp</option><option value="level">Cấp cao → thấp</option><option value="new">Mới phát hành trước</option><option value="old">Cũ trước</option>
       </select></label>
-      <label class="check full"><input type="checkbox" id="fDesc"> Tìm cả trong nội dung hiệu ứng</label>
+      <label class="check full"><input type="checkbox" id="fDesc"> Chỉ tìm theo tên lá (bỏ qua nội dung hiệu ứng)</label>
     </div>
     <div class="actions"><button class="btn" id="resetFilter">Xóa lọc</button><button class="btn gold" data-close>Xem kết quả</button></div>
   </div>
@@ -504,7 +504,7 @@ const S = {
   cfg: null, serverCfg: null, bundle: null, bundleIds: new Set(), cards: new Map(), pool: [], allowedSet: new Set(), ban: {},
   admin: false, filter: null, results: [], shown: 0, tab: 'search',
 };
-const defaultFilter = () => ({kinds:[], frames:[], abils:[], attrs:[], races:[], icons:[], bans:[], lvMin:'', lvMax:'', atkMin:'', atkMax:'', defMin:'', defMax:'', arch:'', sort:'name', desc:false});
+const defaultFilter = () => ({kinds:[], frames:[], abils:[], attrs:[], races:[], icons:[], bans:[], lvMin:'', lvMax:'', atkMin:'', atkMax:'', defMin:'', defMax:'', arch:'', sort:'name', nameOnly:false});
 const FILTER_LISTS = ['kinds', 'frames', 'abils', 'attrs', 'races', 'icons', 'bans'];
 // Đọc bộ lọc đã lưu (kể cả định dạng cũ: mỗi nhóm chỉ 1 giá trị)
 function loadFilter(raw){
@@ -700,13 +700,19 @@ function filterCards(list, query, f){
   const stActive = f.icons.length > 0;
   const kinds = f.kinds.length ? f.kinds : (monActive || stActive ? [...(monActive ? ['monster'] : []), ...(stActive ? ['spell', 'trap'] : [])] : []);
   const bans = f.bans.map(Number);
+  // Tìm theo tên lá, tên tộc và cả nội dung hiệu ứng (card text). Xếp: khớp tên → khớp tộc → khớp hiệu ứng.
+  const tier = new Map();
   const res = list.filter(c => {
     if (words.length) {
       if (!c._n) c._n = norm(c.name);
-      const hay = c._na || (c._na = c._n + ' ' + norm(c.archetype || ''));   // tìm theo tên lá và tên tộc (vd. "spellbook" ra cả các quái "… of Prophecy")
-      let ok = words.every(w => hay.includes(w));
-      if (!ok && f.desc) { const d = c._d || (c._d = norm(c.desc)); ok = words.every(w => d.includes(w)); }
-      if (!ok) return false;
+      const na = c._na || (c._na = c._n + ' ' + norm(c.archetype || ''));
+      if (words.every(w => c._n.includes(w))) tier.set(c, 0);
+      else if (words.every(w => na.includes(w))) tier.set(c, 1);
+      else if (!f.nameOnly) {
+        const all = c._nad || (c._nad = na + ' ' + norm(c.desc));   // vd. "spellbook" ra cả các quái "… of Prophecy" có nhắc Spellbook trong hiệu ứng
+        if (!words.every(w => all.includes(w))) return false;
+        tier.set(c, 2);
+      } else return false;
     }
     const k = kindOf(c);
     if (kinds.length && !kinds.includes(k)) return false;
@@ -732,7 +738,8 @@ function filterCards(list, query, f){
     new: (a, b) => (b.tcg || '').localeCompare(a.tcg || '') || a.name.localeCompare(b.name),
     old: (a, b) => (a.tcg || '9').localeCompare(b.tcg || '9') || a.name.localeCompare(b.name),
   }[f.sort] || ((a, b) => a.name.localeCompare(b.name));
-  res.sort(by);
+  res.sort(words.length ? (a, b) => tier.get(a) - tier.get(b) || by(a, b) : by);
+  res.textHits = words.length ? res.filter(c => tier.get(c) === 2).length : 0;
   if (q) { const i = res.findIndex(c => (c._n || norm(c.name)) === q); if (i > 0) res.unshift(res.splice(i, 1)[0]); }   // tên trùng khớp lên đầu
   return res;
 }
@@ -748,7 +755,7 @@ function runSearch(){
   const res = filterCards(base, $('#q').value, S.filter);
   S.results = res; S.shown = 0;
   $('#grid').replaceChildren();
-  $('#resultCount').textContent = `${res.length.toLocaleString('vi-VN')} / ${base.length.toLocaleString('vi-VN')} lá`;
+  $('#resultCount').textContent = `${res.length.toLocaleString('vi-VN')} / ${base.length.toLocaleString('vi-VN')} lá` + (res.textHits ? ` · ${res.textHits.toLocaleString('vi-VN')} lá khớp trong hiệu ứng (xếp sau)` : '');
   $('#empty').classList.toggle('hidden', res.length > 0 || !S.pool.length);
   renderMore();
   renderChips();
@@ -863,7 +870,7 @@ function writeFilterUI(){
     }));
   });
   for (const [k, s2] of Object.entries(FMAP)) $(s2).value = f[k];
-  $('#fDesc').checked = f.desc;
+  $('#fDesc').checked = !!f.nameOnly;
   // Chỉ hiện nhóm lọc liên quan tới loại bài đang chọn
   const showMon = !f.kinds.length || f.kinds.includes('monster');
   const showSt = !f.kinds.length || f.kinds.includes('spell') || f.kinds.includes('trap');
@@ -873,7 +880,7 @@ function writeFilterUI(){
 function saveFilter(){ localStorage.setItem(LS_FILTER, JSON.stringify(S.filter)); }
 function readFilterUI(){
   for (const [k, s2] of Object.entries(FMAP)) S.filter[k] = $(s2).value.trim();
-  S.filter.desc = $('#fDesc').checked;
+  S.filter.nameOnly = $('#fDesc').checked;
   saveFilter();
 }
 function initFilterUI(){
@@ -2317,7 +2324,7 @@ const HELP = [
       'Trong deck vừa tạo, bấm <b>💡 Gợi ý theo chủ bài</b> để xem lá nên thêm, lá không nên ghép và điểm yếu.',
       'Chỉnh deck theo bài bạn có, rồi <b>Chia sẻ</b> mã cho bạn bè hoặc xuất file <b>.ydk</b> để chơi trên EDOPro / YGOPRODeck.']}],
   ['🔎 Tra cứu lá bài',
-    ['Gõ tên lá hoặc <b>tên tộc</b> vào ô <b>Tìm tên bài…</b> (tiếng Anh, gõ một phần cũng được). Ví dụ gõ <i>spellbook</i> sẽ ra cả các quái “… of Prophecy” của tộc Spellbook.',
+    ['Gõ tên lá, <b>tên tộc</b> hoặc <b>chữ trong hiệu ứng</b> vào ô <b>Tìm tên bài…</b> (tiếng Anh, gõ một phần cũng được). Lá khớp tên lên đầu, rồi đến lá cùng tộc, cuối cùng là lá có chữ đó trong hiệu ứng. Ví dụ gõ <i>spellbook</i> ra cả các quái “… of Prophecy”. Muốn chỉ tìm theo tên: Bộ lọc → <b>Chỉ tìm theo tên lá</b>.',
       'Ký hiệu banlist trên ảnh: <b>⊘</b> đỏ = Cấm, <b>1</b> = Giới hạn, <b>2</b> = Bán giới hạn. Không có ký hiệu = được 3 bản.',
       '<b>Bộ lọc</b>: chọn được nhiều mục trong cùng một nhóm, vd. Attribute <b>DARK + LIGHT</b>, Type <b>Dragon + Warrior</b>. Lọc theo Card type, Monster card type, Ability (Tuner, Flip…), Spell/Trap type, Level/Rank, ATK/DEF, archetype, banlist. Bấm <b>Xóa lọc</b> để bỏ hết.',
       'Chạm vào một lá để xem chi tiết. <b>Vuốt trái/phải</b> để sang lá khác, nút <b>←</b> hoặc <b>Back</b> để quay lại.',

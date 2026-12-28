@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
-<meta name="app-version" content="2026122805">
+<meta name="app-version" content="2026122806">
 <meta name="description" content="Tra cứu thẻ bài theo card pool và banlist riêng của nhóm">
 <title>HLTmemories</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -31,6 +31,13 @@ header{position:sticky;top:0;z-index:20;background:rgba(13,18,32,.82);backdrop-f
 .brand img{width:30px;height:30px;border-radius:8px}
 .brand h1{font-size:17px;margin:0;letter-spacing:.2px}
 .brand small{display:block;color:var(--mute);font-size:12px;margin-top:-2px}
+.hbtn{margin-left:auto;flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--gold);background:rgba(224,180,76,.12);color:var(--gold2);font-weight:700;font-size:16px}
+.help details{background:var(--glass);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 14px}
+.help summary{padding:12px 0;font-weight:700;cursor:pointer;color:var(--gold2);font-size:15px}
+.help details[open] summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+.help ol,.help ul{padding-left:20px;margin:6px 0 12px}
+.help li{margin:6px 0;line-height:1.55;font-size:14px}
+.help p{line-height:1.55;font-size:14px;margin:8px 0}
 main{padding:12px 12px calc(84px + var(--safe-b));max-width:900px;margin:0 auto}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:rgba(13,18,32,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
 nav.tabs button{flex:1;background:none;border:0;padding:9px 0 8px;color:var(--mute);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -315,6 +322,7 @@ table.rules td:first-child{color:var(--mute);width:42%}
   <div class="brand">
     <img src="icons/icon-192.png" alt="">
     <div><h1 id="appName">HLTmemories</h1><small id="formatName"></small></div>
+    <button class="hbtn" id="helpBtn" aria-label="Hướng dẫn sử dụng" title="Hướng dẫn sử dụng">?</button>
   </div>
   <div id="searchWrap">
     <div id="addBar" class="addbar hidden"></div>
@@ -398,6 +406,7 @@ table.rules td:first-child{color:var(--mute);width:42%}
 <div class="dp hidden" id="sugPage"></div>
 <div class="dp hidden" id="playPage"></div>
 <div class="dp hidden" id="pickPage"></div>
+<div class="dp hidden" id="helpPage"></div>
 <!-- Chi tiết (toàn màn hình, kiểu Yugipedia) -->
 <div class="dp hidden" id="detailPage"></div>
 <!-- Hộp thoại phụ -->
@@ -421,6 +430,7 @@ const KIND_TXT = {monster:'Monster',spell:'Spell',trap:'Trap'};
 
 /* ================= Tiện ích ================= */
 const $ = s => document.querySelector(s);
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#helpBtn')) openHelp(); });
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -1074,6 +1084,7 @@ function renderRules(){
   const cnt = k => n.filter(x => x === k).length;
   const page = $('#page-rules');
   fill(page, 
+    el('button', {class:'btn gold', style:'width:100%;margin-bottom:12px;justify-content:center', onclick:openHelp}, '📖 Hướng dẫn sử dụng app'),
     el('div', {class:'section'}, el('h2', {}, S.cfg.formatName || 'Format'),
       el('div', {class:'stats'},
         el('div', {class:'stat'}, el('b', {}, S.allowedSet.size.toLocaleString('vi-VN')), el('span', {}, 'Lá hợp lệ')),
@@ -2284,6 +2295,79 @@ function keySearch(d){
   run(); setTimeout(() => inp.focus(), 50);
 }
 
+
+/* ================= Hướng dẫn sử dụng ================= */
+// Mỗi mục: [tiêu đề, ...nội dung]. Chuỗi = đoạn văn; mảng = danh sách gạch đầu dòng; {ol:[...]} = danh sách đánh số.
+const HELP = [
+  ['🚀 Bắt đầu nhanh (3 phút)',
+    {ol:['Vào tab <b>Lối chơi</b>, gõ tên deck hoặc tên lá bạn thích (vd. <i>Junk Synchron</i>, <i>burn</i>).',
+      'Mở một lối chơi → đọc phần hướng dẫn combo → bấm <b>＋ Tạo deck từ mẫu</b>. App tự bỏ những lá không hợp lệ với banlist.',
+      'Trong deck vừa tạo, bấm <b>💡 Gợi ý theo chủ bài</b> để xem lá nên thêm, lá không nên ghép và điểm yếu.',
+      'Chỉnh deck theo bài bạn có, rồi <b>Chia sẻ</b> mã cho bạn bè hoặc xuất file <b>.ydk</b> để chơi trên EDOPro / YGOPRODeck.']}],
+  ['🔎 Tra cứu lá bài',
+    ['Gõ tên lá vào ô <b>Tìm tên bài…</b> (tên tiếng Anh, gõ một phần cũng được).',
+      'Ký hiệu banlist trên ảnh: <b>⊘</b> đỏ = Cấm, <b>1</b> = Giới hạn, <b>2</b> = Bán giới hạn. Không có ký hiệu = được 3 bản.',
+      '<b>Bộ lọc</b>: chọn được nhiều mục trong cùng một nhóm, vd. Attribute <b>DARK + LIGHT</b>, Type <b>Dragon + Warrior</b>. Lọc theo Card type, Monster card type, Ability (Tuner, Flip…), Spell/Trap type, Level/Rank, ATK/DEF, archetype, banlist. Bấm <b>Xóa lọc</b> để bỏ hết.',
+      'Chạm vào một lá để xem chi tiết. <b>Vuốt trái/phải</b> để sang lá khác, nút <b>←</b> hoặc <b>Back</b> để quay lại.',
+      'Thông tin trên lá giữ nguyên tiếng Anh như lá thật. Ở phần <b>Hiệu ứng</b>, bấm <b>Song ngữ</b> để xem thêm bản dịch tiếng Việt (bản tiếng Anh ở trên là chuẩn; hiện mới dịch một phần các lá).']],
+  ['💡 Lối chơi (132 deck mẫu)',
+    ['Ô tìm kiếm tìm theo tên deck, kiểu chơi hoặc <b>tên lá có trong deck</b>.',
+      'Lọc theo <b>Nhóm</b> (Meta, Vui, Burn, Kiểm soát, Combo…), chế độ <b>1v1 / 2v2 / Battle Royal</b> và <b>Độ ổn định</b>.',
+      'Số sao cho biết deck hợp với từng chế độ chơi của nhóm đến đâu. Nhãn <b>Ổn định / Khá / Thất thường</b> lấy từ kết quả bốc thử 40.000 tay bài trên máy.',
+      'Trong một lối chơi: hướng dẫn combo, kết quả test, lá mở đầu, card list Main/Extra. Bấm <b>＋ Tạo deck từ mẫu</b> hoặc <b>Xuất .ydk</b>.',
+      'Đang xem một lá bất kỳ, bấm <b>💡 Lối chơi (n)</b> để xem các deck mẫu có dùng lá đó.']],
+  ['📁 Bộ sưu tập',
+    ['Ở trang chi tiết lá: <b>♡ Yêu thích</b> để lưu nhanh, <b>📁 Sưu tập</b> để thêm vào một hoặc nhiều bộ tự đặt tên.',
+      'Tab <b>Sưu tập</b>: xem, đổi tên, xóa, chia sẻ bộ sưu tập, tạo deck từ một bộ. Mục <b>Xếp hạng</b> cho biết lá nào có trong nhiều bộ nhất.',
+      'Khi thêm lá vào deck, có thể chọn nguồn là một bộ sưu tập để chỉ thấy bài bạn có.']],
+  ['🃏 Build deck',
+    {ol:['Tab <b>Deck</b> → <b>＋ Deck mới</b> → đặt tên (hoặc tạo từ Lối chơi / nhập mã / nhập .ydk).',
+      'Bấm nút <b>＋</b> vàng ở góc dưới: màn hình Tra cứu chuyển sang chế độ thêm lá. Chọn <b>Thêm vào Main</b> hoặc <b>Thêm vào Side</b>; quái Fusion/Synchro/Xyz tự vào Extra.',
+      'Bấm <b>＋</b> trên lá để thêm 1 bản, rồi chọn số bản <b>0 1 2 3</b>. Số trên ảnh là số bản đã có trong deck. Bấm <b>Xong</b> để quay về deck.',
+      'Trong deck, chạm vào một lá để đổi số bản (chọn 0 = bỏ khỏi deck), chuyển xuống Side hoặc xem chi tiết.',
+      'Thanh trên cùng: đổi tên · chia sẻ/xuất · nhân bản · <b>thử bốc bài</b> · xóa deck.']},
+    'App tự kiểm tra deck theo luật của nhóm: Main 40–60, Extra ≤ 15, Side ≤ 15, số bản theo banlist (tính gộp cả Main, Extra, Side) và lá phải có trong card pool. Khung xanh = hợp lệ, khung đỏ = liệt kê lỗi.'],
+  ['🧭 Gợi ý theo chủ bài',
+    ['Mở một deck → bấm <b>💡 Gợi ý theo chủ bài</b>.',
+      'Chọn <b>1–3 chủ bài</b> (lá trụ cột của deck): chạm vào lá trong dải ảnh, hoặc bấm <b>🔍 Tìm chủ bài trong card pool</b>. Nếu chưa chọn, app tự đoán theo lá có nhiều bản nhất. Bấm <b>×</b> để bỏ chủ bài.',
+      '<b>Nên thêm</b>: lá hợp với chủ bài, lý do ghi ngay dưới tên (cùng tộc, được nhắc tên trong hiệu ứng, đi chung trong deck mẫu, hợp cơ chế như burn / dùng mộ / bỏ bài / token…). Bấm <b>+M</b> / <b>+E</b> để thêm vào Main / Extra, <b>+S</b> để thêm vào Side. Lọc theo Quái / Phép / Bẫy / Extra.',
+      '<b>Lối chơi</b>: các deck mẫu có dùng chủ bài của bạn.',
+      '<b>Không nên ghép</b>: lá chặn luôn cả bạn khi đi chung với chủ bài (vd. Macro Cosmos với deck dùng mộ). Lá đang có trong deck được đưa lên đầu, có nút <b>Bỏ</b>.',
+      '<b>Điểm yếu</b>: lá đối thủ hay dùng để chặn lối chơi này và lá nên để ở Side Deck để gỡ.',
+      'Gợi ý chỉ để tham khảo: app đọc hiệu ứng theo quy tắc nên đôi khi gợi lá hơi lạc đề. Bạn tự chọn lá hợp với cách chơi của mình.']],
+  ['🔗 Chia sẻ & file .ydk',
+    ['Ở một deck hoặc bộ sưu tập, bấm <b>Chia sẻ</b>: lấy <b>mã chia sẻ</b> (bắt đầu bằng HLT1), <b>danh sách tên lá</b> (gửi Zalo cho dễ đọc) hoặc file <b>.ydk</b> (EDOPro, YGOPRODeck…).',
+      'Người nhận vào tab <b>Deck</b> hoặc <b>Sưu tập</b> → <b>Nhập mã</b> → dán mã hoặc nội dung file .ydk (hoặc chọn file .ydk trên máy).',
+      'Deck và bộ sưu tập lưu ngay trên máy bạn. Muốn chuyển sang máy khác thì dùng mã chia sẻ.']],
+  ['📜 Banlist & Luật',
+    ['Tab <b>Banlist</b>: các lá Cấm / Giới hạn / Bán giới hạn của format.',
+      'Tab <b>Luật</b>: card pool, luật thống nhất của nhóm (lượt đầu, 2v2, Battle Royal, “your opponent”, End Phase…) và các điều app tự kiểm tra khi build deck.',
+      'Người quản lý (có mã PIN) chỉnh card pool và banlist ở mục <b>Quản lý</b> cuối tab Luật.']],
+  ['📲 Cài đặt & cập nhật',
+    ['<b>iPhone / iPad</b>: mở <b>Safari</b> → vào <b>cavang111.github.io/ygo_hlt</b> → nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) → <b>Thêm vào MH chính</b> → <b>Thêm</b>.',
+      '<b>Android</b>: mở <b>Chrome</b> → vào địa chỉ trên → <b>⋮</b> → <b>Thêm vào màn hình chính</b> / <b>Cài đặt ứng dụng</b>. Hoặc cài file APK ở trang Releases trên GitHub.',
+      'App <b>tự cập nhật</b> mỗi lần mở khi có mạng, không cần cài lại. Nếu chưa thấy bản mới: tắt hẳn app rồi mở lại sau khoảng 5 phút.',
+      'Dùng được khi không có mạng. Trên iPhone/web, muốn xem hình lúc offline: tab <b>Luật</b> → <b>Tải hết hình để xem offline</b> (khoảng 100 MB, dùng Wi-Fi).']],
+  ['❓ Câu hỏi thường gặp',
+    ['<b>Không thấy lối chơi / banlist mới?</b> Mở app lúc có mạng, đợi khoảng 5 phút rồi mở lại.',
+      '<b>Lá báo “không có trong card pool”?</b> Format chỉ gồm lá TCG trước 11/07/2014 và support của các tộc cũ ra đến 01/03/2016 (6.405 lá).',
+      '<b>Hiệu ứng khác với lá mình có?</b> App dùng card text tiếng Anh hiện hành của YGOPRODeck; một số lá có thể khác bản in năm đó.',
+      '<b>Lỡ xóa deck?</b> Không khôi phục được. Nên chia sẻ mã deck quan trọng cho chính mình qua Zalo để giữ bản sao.']],
+];
+function openHelp(){ renderHelp(); if ($('#helpPage').classList.contains('hidden')) show('#helpPage'); const b = $('#helpPage .dp-body'); if (b) b.scrollTop = 0; }
+function renderHelp(){
+  const html = s => { const sp = el('span'); sp.innerHTML = s; return sp; };
+  const part = x => typeof x === 'string' ? el('p', {}, html(x))
+    : Array.isArray(x) ? el('ul', {}, x.map(t => el('li', {}, html(t))))
+    : el('ol', {}, x.ol.map(t => el('li', {}, html(t))));
+  const tool = el('button', {class:'ib', 'aria-label':'Quay lại', onclick:() => closeModal('#helpPage')}); tool.innerHTML = ICO_BACK;
+  fill($('#helpPage'),
+    el('div', {class:'dp-bar'}, tool, el('h2', {}, 'Hướng dẫn sử dụng')),
+    el('div', {class:'dp-body'}, el('div', {class:'dp-inner help', style:'padding-bottom:40px'},
+      el('p', {class:'note', style:'margin:2px 2px 10px'}, `HLTmemories — tra cứu bài và build deck Yu-Gi-Oh! theo format ${S.cfg.formatName || 'của nhóm'}. Chạm vào từng mục để mở.`),
+      HELP.map(([t, ...body], i) => el('details', i === 0 ? {open:true} : {}, el('summary', {}, t), body.map(part))))));
+}
+
 /* ================= Điều hướng ================= */
 function setTab(t, fromBack){
   if (useHistory && !fromBack && t !== S.tab) { if (S.tab === 'search' && t !== 'search') history.pushState({tab:t}, ''); else if (t === 'search' && history.state && history.state.tab) { history.back(); return; } else history.replaceState({tab:t}, ''); }
@@ -2321,6 +2405,7 @@ async function boot(){
     checkAppUpdate();
     loadPlays();
     loadVi();
+    try { if (!localStorage.getItem('ygo_helphint')) { localStorage.setItem('ygo_helphint', '1'); setTimeout(() => toast('Mới dùng app? Bấm nút ? ở góc trên để xem hướng dẫn'), 1500); } } catch(e) {}
   } catch(e) {
     try { localStorage.removeItem('ota_booting'); } catch(e2) {}
     console.error(e);

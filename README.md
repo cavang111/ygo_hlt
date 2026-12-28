@@ -1,7 +1,7 @@
 # HLTmemories
 
 App tra cứu bài và build deck Yu-Gi-Oh! cho nhóm, theo format **Classic 2014 · No Pendulum · No Link**: lá TCG trước thời ARC-V (trước 11/07/2014) cộng support của các tộc bài cũ ra đến 01/03/2016, banlist TCG 7/2014 có chỉnh theo nhóm.
-Card pool **6.405 lá**, **132 lối chơi mẫu** đã test, gợi ý lá theo chủ bài. Dùng được khi không có mạng và tự cập nhật.
+Card pool **6.422 lá**, **132 lối chơi mẫu** đã test, gợi ý lá theo chủ bài. Dùng được khi không có mạng và tự cập nhật.
 
 > Trong app có sẵn **Hướng dẫn sử dụng**: bấm nút **?** ở góc trên, hoặc vào tab **Thông tin** → **📖 Hướng dẫn sử dụng app**.
 
@@ -42,7 +42,7 @@ Card pool **6.405 lá**, **132 lối chơi mẫu** đã test, gợi ý lá theo 
 ## Cách dùng
 
 ### Tra cứu
-- Gõ tên lá (tiếng Anh, gõ một phần cũng được). Ký hiệu banlist trên ảnh: **⊘** đỏ là **Cấm**, **1** là Giới hạn, **2** là Bán giới hạn.
+- Gõ tên lá hoặc tên tộc (tiếng Anh, gõ một phần cũng được; vd. `spellbook` ra cả các quái "… of Prophecy"). Ký hiệu banlist trên ảnh: **⊘** đỏ là **Cấm**, **1** là Giới hạn, **2** là Bán giới hạn.
 - **Bộ lọc**: chọn được **nhiều mục cùng lúc** trong mỗi nhóm (vd. Attribute **DARK + LIGHT**, Type **Dragon + Warrior**). Lọc theo Card type, Monster card type, Ability (Tuner, Flip…), Spell/Trap type, Level/Rank, ATK/DEF, archetype, banlist.
 - Chạm vào một lá để xem chi tiết. **Vuốt trái/phải** để sang lá khác, nút **←** hoặc **Back** để quay lại.
 - Thông tin lá giữ nguyên tiếng Anh như lá thật. Ở phần **Hiệu ứng**, bấm **Song ngữ** để xem thêm bản dịch tiếng Việt tham khảo (bản tiếng Anh là chuẩn; hiện mới dịch một phần).

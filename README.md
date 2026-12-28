@@ -1,7 +1,7 @@
 # HLTmemories
 
 App tra cứu bài và build deck Yu-Gi-Oh! cho nhóm, theo format **Classic 2014 · No Pendulum · No Link**: lá TCG trước thời ARC-V (trước 11/07/2014) cộng support của các tộc bài cũ ra đến 01/03/2016, banlist TCG 7/2014 có chỉnh theo nhóm.
-Card pool **6.480 lá**, **132 lối chơi mẫu** đã test, gợi ý lá theo chủ bài. Dùng được khi không có mạng và tự cập nhật.
+Card pool **6.482 lá**, **132 lối chơi mẫu** đã test, gợi ý lá theo chủ bài. Dùng được khi không có mạng và tự cập nhật.
 
 > Trong app có sẵn **Hướng dẫn sử dụng**: bấm nút **?** ở góc trên, hoặc vào tab **Thông tin** → **📖 Hướng dẫn sử dụng app**.
 

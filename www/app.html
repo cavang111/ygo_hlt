@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
-<meta name="app-version" content="2026122803">
+<meta name="app-version" content="2026122804">
 <meta name="description" content="Tra cứu thẻ bài theo card pool và banlist riêng của nhóm">
 <title>HLTmemories</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -282,7 +282,22 @@ table.rules td:first-child{color:var(--mute);width:42%}
 .phow{background:rgba(30,36,54,.85);border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.55;white-space:pre-line}
 .ptest{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px;color:var(--mute);margin-top:8px}
 .ptest b{color:var(--text);text-align:right}
-.pbtns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.ppb{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.sugbtn{width:100%;margin:10px 0 2px;justify-content:center;gap:6px}
+.sugbtn small{color:var(--mute);font-weight:400}
+.kstrip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.kc{flex:0 0 70px;background:none;border:2px solid transparent;border-radius:8px;padding:2px;color:var(--mute);font-size:10.5px;line-height:1.2;text-align:center;overflow:hidden}
+.kc img{width:100%;aspect-ratio:59/86;object-fit:cover;border-radius:5px;display:block;margin-bottom:3px}
+.kc.on{border-color:var(--gold);color:var(--text);background:rgba(224,180,76,.12)}
+.kchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.kchip{display:flex;align-items:center;gap:6px;background:rgba(224,180,76,.12);border:1px solid var(--gold);border-radius:999px;padding:3px 3px 3px 3px;font-size:13px;color:var(--text)}
+.kchip img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:top}
+.kchip .kx{background:none;border:0;color:var(--gold2);font-size:18px;line-height:1;width:26px;height:26px}
+.rc .why{display:block;font-size:11.5px;color:#9fd3a8;margin-top:3px;white-space:normal;line-height:1.35}
+.rc .why.bad{color:#ff9a9d}
+.rc.on{outline:2px solid var(--gold)}
+.stabs button small{color:var(--mute);font-size:11px}
+.stabs button{font-size:12.5px;padding:7px 2px}
 /* ----- Song ngữ ----- */
 .dp-h.hx{display:flex;align-items:center;gap:8px}
 .vseg{margin-left:auto;flex:none}
@@ -380,6 +395,7 @@ table.rules td:first-child{color:var(--mute);width:42%}
 
 <!-- Trang sửa deck và chọn lá (toàn màn hình) -->
 <div class="dp hidden" id="deckPage"></div>
+<div class="dp hidden" id="sugPage"></div>
 <div class="dp hidden" id="playPage"></div>
 <div class="dp hidden" id="pickPage"></div>
 <!-- Chi tiết (toàn màn hình, kiểu Yugipedia) -->
@@ -1497,6 +1513,7 @@ function renderDeck(){
   fill($('#deckPage'), bar,
     el('div', {class:'dp-body'}, el('div', {class:'dp-inner', style:'padding-bottom:80px'},
       el('div', {class:'vbox ' + (v.ok ? 'ok' : 'bad')}, v.ok ? '✓ Deck hợp lệ theo luật của nhóm' : [el('b', {}, `⚠ Chưa hợp lệ (${v.err.length})`), el('ul', {}, v.err.slice(0, 12).map(e => el('li', {}, e)))]),
+      el('button', {class:'btn sugbtn', onclick:openSuggest}, '💡 Gợi ý theo chủ bài', (d.keys || []).length ? el('small', {}, `· ${d.keys.length} chủ bài`) : null),
       section('main'), section('extra'), section('side'),
       !d.main.length && !d.extra.length && !d.side.length ? el('div', {class:'empty'}, 'Bấm nút ＋ để thêm lá vào deck này.') : el('p', {class:'note', style:'text-align:center;margin-top:16px'}, 'Chạm vào một lá để chọn số bản (0 = bỏ khỏi deck), chuyển sang Side hoặc xem chi tiết.'))),
     el('button', {class:'fab', 'aria-label':'Thêm lá', onclick:startAddMode}, '＋'));
@@ -1906,7 +1923,7 @@ function renderPlay(){
       el('div', {class:'pmodes'}, MODE_TXT.map((m, i) => el('div', {}, el('b', {}, starsTxt(p.s[i])), m))),
       el('div', {class:'phow'}, p.h),
       iss.length ? el('div', {class:'vbox bad', style:'margin-top:10px'}, el('b', {}, `⚠ Banlist hiện tại làm deck mẫu không hợp lệ (${iss.length})`), el('ul', {}, iss.slice(0, 10).map(e => el('li', {}, e))), el('div', {class:'note'}, 'Khi tạo deck từ mẫu, app tự bỏ bớt các lá này để deck hợp lệ.')) : el('div', {class:'vbox ok', style:'margin-top:10px'}, '✓ Deck mẫu hợp lệ với card pool và banlist hiện tại'),
-      el('div', {class:'pbtns'},
+      el('div', {class:'ppb'},
         el('button', {class:'btn gold', onclick:() => createFromPlay(p)}, '＋ Tạo deck từ mẫu'),
         el('button', {class:'btn', onclick:() => { const {main, extra} = playDeckIds(p); exportText(p.id + '.ydk', toYdk({main, extra, side:[]}), 'Dán vào YGOPRODeck / EDOPro để thử.'); }}, 'Xuất .ydk')),
       t.length ? el('div', {class:'section', style:'margin-top:4px'}, el('h2', {}, 'Kết quả test'),
@@ -1930,6 +1947,342 @@ function playsWithCard(c){
   setTab('play');
 }
 const playCountFor = id => { if (!S.play.data) return 0; const idx = playIndex(); let n = 0; for (const v of idx.values()) if (v.ids.has(id)) n++; return n; };
+
+/* ================= Gợi ý theo chủ bài ================= */
+// Đọc card text (bản tiếng Anh), tộc bài, tên được nhắc và các lối chơi mẫu để gợi ý lá đi kèm chủ bài.
+const SUG_TAGS = [
+  ['burn', /inflicts? (\d+ )?(points of )?damage to (your|their|the) opponent|your opponent takes (\d+ )?damage|inflict damage to your opponent/i],
+  ['lp_gain', /\byou gain (\d+ )?(LP|Life Points)|gain (LP|Life Points) equal|increase your (LP|Life Points)/i],
+  ['lp_gain_pay', /(if|when|each time) you gain (LP|Life Points)/i],
+  ['lp_pay', /pay (\d+|half your) (LP|Life Points)/i],
+  ['deck_gy', /send [^.;]{0,60}?from your Deck to the (GY|Graveyard)|send the top \d+ cards? of your Deck to the (GY|Graveyard)/i],
+  ['revive', /Special Summon [^.;]{0,80}?from (your|either player's|a) (GY|Graveyard)|from your (GY|Graveyard) to your hand|If this card is in your (GY|Graveyard)[^.]{0,20}: You can|in (your|either player's) (GY|Graveyard)[^.]{0,30}; Special Summon/i],
+  ['discard', /discard (\d+|1|a|one|your)|send \d+ (card|monster)s? from your hand to the (GY|Graveyard)/i],
+  ['discarded', /(if|when) this card is (discarded|sent from (your|the) hand to the (GY|Graveyard))/i],
+  ['token_make', /Special Summon [^.;]{0,60}Tokens?/i],
+  ['tribute', /Tribute (\d|one|two|1|2) (monster|Token)s?|requires? (\d|two|three) Tributes|by Tributing|Tribute \d+ monsters?;/i],
+  ['flip', /FLIP:/],
+  ['set_payoff', /face-down Defense Position|change [^.;]{0,40}to face-down|Set monsters?/i],
+  ['self_destroy', /destroy (\d+|1|this card|1 card|1 monster) (you control|on your side)|target \d+ (card|monster)s? you control; destroy/i],
+  ['destroyed', /(if|when) this (card|face-up card) is destroyed/i],
+  ['banish_self', /banish [^.;]{0,60}?from your (hand|Deck|GY|Graveyard)|banish this card/i],
+  ['banished', /(if|when) this (card|face-up card) is banished|your banished|banished (monster|card)s? you own|return [^.;]{0,40}banished/i],
+  ['normal_pay', /Normal Monsters?/],
+  ['equip', /Equip Spell|equipped/i],
+  ['spell_counter', /Spell Counter/i],
+  ['lock_atk', /cannot (declare an )?attack/i],
+  ['mill_opp', /top \d+ cards? of your opponent's Deck|your opponent sends? the top|from your opponent's Deck to the (GY|Graveyard)/i],
+  ['hand_opp', /your opponent discards|discard [^.;]{0,40}from your opponent's hand/i],
+  ['level_mod', /(increase|reduce|change) (its|their|the) Levels?|Level becomes|becomes? Level/i],
+  ['special_win', /win the Duel/i],
+  ['stall', /battle damage [^.;]{0,30}(becomes 0|is halved)|you take no (battle )?damage|negate the attack|end the Battle Phase/i],
+  ['ss', /Special Summon/i],
+];
+const SUG_PAIRS = [
+  ['burn', 'burn', 5, 'Cùng gây sát thương hiệu ứng (burn)'],
+  ['lock_atk', 'burn', 5, 'Khoá tấn công, kéo dài trận cho burn'],
+  ['stall', 'burn', 4, 'Phòng thủ, kéo dài trận cho burn'],
+  ['lp_gain', 'lp_gain_pay', 8, 'Hồi LP kích hoạt hiệu ứng'],
+  ['lp_gain', 'lp_pay', 3, 'Hồi lại LP đã trả'],
+  ['deck_gy', 'revive', 6, 'Đưa lá xuống mộ để dùng lại'],
+  ['discard', 'discarded', 8, 'Bỏ bài kích hoạt hiệu ứng'],
+  ['discard', 'revive', 4, 'Bỏ bài xuống mộ để dùng lại'],
+  ['token_make', 'tribute', 6, 'Token làm vật tế'],
+  ['flip', 'set_payoff', 6, 'Úp quái / lật mặt'],
+  ['self_destroy', 'destroyed', 7, 'Tự phá để kích hoạt hiệu ứng'],
+  ['banish_self', 'banished', 7, 'Loại bỏ rồi dùng lại'],
+  ['normal', 'normal_pay', 6, 'Hỗ trợ quái Normal'],
+  ['spell_counter', 'spell_counter', 6, 'Cùng dùng Spell Counter'],
+  ['mill_opp', 'mill_opp', 5, 'Cùng đào bài đối thủ (deck out)'],
+  ['lock_atk', 'mill_opp', 4, 'Khoá tấn công để đào hết bài đối thủ'],
+  ['hand_opp', 'hand_opp', 4, 'Cùng phá bài trên tay đối thủ'],
+  ['level_mod', 'synchro', 2, 'Đổi cấp để ra Synchro'],
+  ['level_mod', 'xyz', 2, 'Đổi cấp để ra Xyz'],
+];
+const SUG_TAG_TXT = {burn:'burn', lp_gain:'hồi LP', lp_gain_pay:'thưởng khi hồi LP', lp_pay:'trả LP', deck_gy:'đưa bài xuống mộ', revive:'dùng mộ',
+  discard:'bỏ bài', discarded:'hưởng lợi khi bị bỏ', token_make:'tạo Token', tribute:'cần vật tế', flip:'FLIP', set_payoff:'úp quái', self_destroy:'tự phá',
+  destroyed:'hưởng lợi khi bị phá', banish_self:'loại bỏ', banished:'hưởng lợi khi bị loại bỏ', normal_pay:'hỗ trợ quái Normal', equip:'Equip',
+  spell_counter:'Spell Counter', lock_atk:'khoá tấn công', mill_opp:'đào bài đối thủ', hand_opp:'phá tay đối thủ', level_mod:'đổi cấp', special_win:'thắng đặc biệt', stall:'phòng thủ'};
+// Lá không nên ghép chung với chủ bài (chặn chính bạn)
+const SUG_CONFLICT = [
+  {names:['Necrovalley', 'Macro Cosmos', 'Dimensional Fissure', 'Banisher of the Radiance', 'Soul Drain'], when:k => k.gy, why:'Chủ bài cần dùng mộ, lá này chặn mộ hoặc loại bỏ lá xuống mộ — của cả bạn'},
+  {names:["Vanity's Fiend", 'Fossil Dyna Pachycephalo', 'Archlord Kristya'], when:k => k.ss, why:'Chủ bài cần Special Summon, lá này chặn Special Summon của cả hai bên'},
+  {names:['Skill Drain'], when:k => k.effMon, why:'Vô hiệu hiệu ứng mọi quái mặt ngửa trên sân — kể cả chủ bài'},
+  {names:['Royal Decree', 'Jinzo'], when:k => k.trap, why:'Vô hiệu Bẫy — chủ bài của bạn là Bẫy'},
+  {names:['Imperial Order'], when:k => k.spell, why:'Vô hiệu Phép trên sân — chủ bài của bạn là Phép'},
+  {names:['Gravity Bind', 'Level Limit - Area B'], when:k => k.beat4, why:'Quái cấp 4 trở lên không tấn công được — chủ bài của bạn cũng bị'},
+  {names:['Light-Imprisoning Mirror'], when:k => k.attrs.has('LIGHT'), why:'Vô hiệu hiệu ứng quái LIGHT — chủ bài của bạn là LIGHT'},
+  {names:['Shadow-Imprisoning Mirror'], when:k => k.attrs.has('DARK'), why:'Vô hiệu hiệu ứng quái DARK — chủ bài của bạn là DARK'},
+  {names:['Mind Drain'], when:k => k.effMon, why:'Hiệu ứng kích hoạt của quái trên tay bị vô hiệu — cả của bạn'},
+];
+// Điểm yếu khi gặp: lá đối thủ hay dùng để chặn lối chơi này + lá Side để gỡ
+const SUG_WEAK = [
+  {when:k => k.gy, title:'Bị khoá mộ', threats:['Macro Cosmos', 'Dimensional Fissure', 'Necrovalley', 'Kycoo the Ghost Destroyer', 'D.D. Crow', 'Soul Drain', 'Banisher of the Radiance'],
+    answers:['Mystical Space Typhoon', 'Dust Tornado', 'Twister', 'Night Beam', 'Effect Veiler'], tip:'Macro Cosmos, Dimensional Fissure, Necrovalley là lá liên tục: giữ lá phá Phép/Bẫy để gỡ trước khi bung combo.'},
+  {when:k => k.ss, title:'Bị chặn Special Summon', threats:["Vanity's Fiend", 'Fossil Dyna Pachycephalo', 'Solemn Warning', 'Black Horn of Heaven', 'Torrential Tribute', 'Bottomless Trap Hole'],
+    answers:['Trap Stun', 'Mystical Space Typhoon', 'Effect Veiler', 'Fiendish Chain', 'Wiretap'], tip:'Đối thủ úp nhiều Bẫy: dùng Trap Stun hoặc phá trước khi Special Summon lá quan trọng.'},
+  {when:k => k.effMon, title:'Bị vô hiệu hiệu ứng quái', threats:['Skill Drain', 'Effect Veiler', 'Breakthrough Skill', 'Fiendish Chain', 'Forbidden Lance'],
+    answers:['Mystical Space Typhoon', 'Trap Stun', 'Forbidden Lance', 'Dust Tornado'], tip:'Effect Veiler đánh ngay lượt bạn: chia hiệu ứng quan trọng thành nhiều bước, đừng dồn vào một lá.'},
+  {when:k => k.trap, title:'Bị chặn Bẫy', threats:['Royal Decree', 'Jinzo', 'Trap Stun', 'Seven Tools of the Bandit'],
+    answers:['Mystical Space Typhoon', 'Dust Tornado', 'Fiendish Chain', 'Compulsory Evacuation Device'], tip:'Jinzo là quái: dùng Fiendish Chain / Compulsory Evacuation Device bằng cách úp sẵn rồi kích hoạt trước khi Jinzo ra sân.'},
+  {when:k => k.spell, title:'Bị chặn Phép', threats:['Imperial Order', 'Magic Jammer', 'Magic Drain', 'Spell Canceller'],
+    answers:['Mystical Space Typhoon', 'Trap Stun', 'Dust Tornado'], tip:'Imperial Order ngăn cả MST: gỡ bằng Bẫy (Dust Tornado, Trap Stun).'},
+  {when:k => k.burn, title:'Bị chặn burn', threats:['Lifeforce Harmonizer', 'Prime Material Dragon', 'Rainbow Life', 'Barrel Behind the Door'],
+    answers:['Effect Veiler', 'Mystical Space Typhoon', 'Fiendish Chain'], tip:'Lifeforce Harmonizer và Prime Material Dragon đảo burn thành hồi LP: giữ lá vô hiệu quái.'},
+  {when:k => k.lpGain, title:'Bị đảo hồi LP', threats:['Bad Reaction to Simochi'],
+    answers:['Mystical Space Typhoon', 'Dust Tornado', 'Twister'], tip:'Bad Reaction to Simochi biến mọi lần hồi LP của bạn thành sát thương.'},
+  {when:k => k.beat, title:'Bị chặn tấn công', threats:['Gravity Bind', 'Swords of Revealing Light', 'Messenger of Peace', 'Mirror Force', 'Dimensional Prison', 'Waboku'],
+    answers:['Mystical Space Typhoon', 'Heavy Storm', "Harpie's Feather Duster", 'Trap Stun'], tip:'Đánh khi đối thủ úp nhiều lá: phá Phép/Bẫy trước Battle Phase.'},
+  {when:k => k.banished, title:'Bị chặn loại bỏ', threats:['Imperial Iron Wall', 'Necrovalley'],
+    answers:['Mystical Space Typhoon', 'Dust Tornado', 'Twister'], tip:'Imperial Iron Wall khiến không ai loại bỏ được bài.'},
+];
+
+function sugText(c){ return String(c.desc || '').replace(/your opponent gains[^.]*\./gi, '').replace(/this card cannot (declare an )?attack[^.]*\./gi, ''); }
+function sugInfo(c){
+  if (!S.sugCache) S.sugCache = new Map();
+  let x = S.sugCache.get(c.id); if (x) return x;
+  const t = sugText(c), tags = new Set();
+  for (const [k, re] of SUG_TAGS) if (re.test(t)) tags.add(k);
+  if (c.frameType === 'normal') tags.add('normal');
+  if (c.frameType === 'synchro') tags.add('synchro');
+  if (c.frameType === 'xyz') tags.add('xyz');
+  if (/Tuner/.test(c.type)) tags.add('tuner');
+  const own = c.name.toLowerCase();
+  const quotes = new Set([...String(c.desc || '').matchAll(/"([^"]+)"/g)].map(m => m[1].toLowerCase()).filter(q => q !== own));
+  x = {tags, quotes, nTags:[...tags].filter(k => SUG_TAG_TXT[k]).length};
+  S.sugCache.set(c.id, x); return x;
+}
+// Tóm tắt chủ bài để biết lối chơi cần gì
+function sugProfile(keys){
+  const T = new Set(); keys.forEach(c => sugInfo(c).tags.forEach(t => T.add(t)));
+  const mons = keys.filter(c => kindOf(c) === 'monster');
+  return {T, keys, attrs:new Set(mons.map(c => c.attribute)),
+    gy:T.has('revive') || T.has('deck_gy') || T.has('discarded'),
+    ss:T.has('ss') || keys.some(isExtra) || T.has('token_make'),
+    effMon:mons.some(c => c.frameType !== 'normal'),
+    trap:keys.some(c => kindOf(c) === 'trap'), spell:keys.some(c => kindOf(c) === 'spell'),
+    burn:T.has('burn'), lpGain:T.has('lp_gain'), banished:T.has('banished'),
+    beat:mons.some(c => (c.atk || 0) >= 1900) && !T.has('stall') && !T.has('burn'),
+    beat4:mons.some(c => (c.level || 0) >= 4 && (c.atk || 0) >= 1500) && !T.has('stall')};
+}
+function sugByName(){
+  if (!S.sugNames) { S.sugNames = new Map(); for (const c of S.pool) S.sugNames.set(c.name.toLowerCase(), c); }
+  return S.sugNames;
+}
+const sugPick = names => names.map(n => sugByName().get(n.toLowerCase())).filter(c => c && limitOf(c.id) > 0);
+// Lối chơi trong thư viện có dùng chủ bài
+function sugPlays(keys){
+  const idx = playIndex(), out = [], core = keys.filter(c => playCountFor(c.id) < 12);
+  for (const p of playItems()) {
+    const v = idx.get(p.id); if (!v) continue;
+    const hit = keys.filter(c => v.ids.has(c.id));
+    // Lá chung (Effect Veiler, MST…) có trong quá nhiều deck: chỉ tính khi đi cùng một chủ bài riêng
+    if (hit.length && (!core.length || hit.some(c => core.includes(c)))) out.push({p, hit});
+  }
+  return out.sort((a, b) => b.hit.length - a.hit.length || a.p.r - b.p.r || (b.p.s[0] - a.p.s[0]));
+}
+// Chấm điểm từng lá trong pool
+function sugScore(keys){
+  const keyIds = new Set(keys.map(c => c.id)), cand = new Map();
+  const add = (c, w, why, kind) => {
+    if (keyIds.has(c.id) || limitOf(c.id) === 0) return;
+    let x = cand.get(c.id); if (!x) cand.set(c.id, x = {c, s:0, why:new Map()});
+    const old = x.why.get(why) || 0;
+    if (w > old) { x.s += w - old; x.why.set(why, w); }
+  };
+  // Lá đi chung trong lối chơi mẫu
+  const plays = sugPlays(keys);
+  const together = new Map();
+  for (const {p} of plays) for (const [id] of [...p.m, ...(p.x || [])]) {
+    if (keyIds.has(id)) continue;
+    const a = together.get(id) || []; a.push(p.n); together.set(id, a);
+  }
+  for (const [id, names] of together) {
+    const c = cardOf(id); if (!c || !S.allowedSet.has(id)) continue;
+    // Lá chung (có trong rất nhiều deck mẫu) chỉ cộng ít điểm
+    if (playCountFor(id) >= 12) add(c, 4, 'Lá chung hay dùng trong các deck mẫu');
+    else add(c, Math.min(12, 4 * names.length), names.length > 1 ? `Đi chung trong ${names.length} lối chơi mẫu` : `Đi chung trong lối chơi “${names[0]}”`);
+  }
+  for (const k of keys) {
+    const ki = sugInfo(k), kn = k.name.toLowerCase(), ka = (k.archetype || '').toLowerCase();
+    const isMon = kindOf(k) === 'monster';
+    const raceRe = isMon && k.race ? new RegExp('\\b' + k.race + '(-Type)? monsters?', 'i') : null;
+    const attrRe = isMon && k.attribute ? new RegExp('\\b' + k.attribute + ' monsters?') : null;
+    const lvm = /Level (\d+) or lower (\S+ )?monsters?/i.exec(sugText(k));
+    const lvOk = c => {
+      if (!lvm || kindOf(c) !== 'monster' || isExtra(c) || !c.level || c.level > +lvm[1]) return false;
+      const w = (lvm[2] || '').trim().replace(/-Type$/, '');
+      if (!w) return true;
+      if (w === 'Tuner') return c.type.includes('Tuner');
+      if (/^[A-Z]+$/.test(w)) return c.attribute === w;
+      return c.race === w || c.type.includes(w);
+    };
+    for (const c of S.pool) {
+      if (c.id === k.id) continue;
+      if (lvOk(c)) add(c, 3, `Hợp điều kiện “cấp ${lvm[1]} trở xuống” của ${k.name}`);
+      const ci = sugInfo(c), ca = (c.archetype || '').toLowerCase();
+      if (ka && ca === ka) add(c, 10, `Cùng tộc ${k.archetype}`);
+      if (ci.quotes.has(kn)) add(c, 12, `Nhắc tên ${k.name}`);
+      if (ki.quotes.has(c.name.toLowerCase())) add(c, 12, `${k.name} nhắc tên lá này`);
+      if (ka && ci.quotes.has(ka) && ca !== ka) add(c, 9, `Hỗ trợ tộc ${k.archetype}`);
+      if (ca && ki.quotes.has(ca) && ca !== ka) add(c, 7, `${k.name} hỗ trợ tộc ${c.archetype}`);
+      const txt = c.desc || '';
+      if (raceRe && raceRe.test(txt)) add(c, 4, `Hỗ trợ quái ${k.race}`);
+      if (attrRe && attrRe.test(txt)) add(c, 3, `Hỗ trợ quái ${k.attribute}`);
+      const focus = ci.nTags <= 3 ? 1 : 0.7;
+      for (const [a, b, w, why] of SUG_PAIRS) {
+        if (ki.tags.has(a) && ci.tags.has(b)) add(c, Math.round(w * focus), why);
+        else if (ci.tags.has(a) && ki.tags.has(b)) add(c, Math.round(w * focus), why);
+      }
+      // Xyz cùng cấp
+      if (isMon && !isExtra(k) && c.frameType === 'xyz' && c.level === k.level && !ci.quotes.size) add(c, 2, `Xyz Rank ${k.level} ra từ quái cấp ${k.level}`);
+    }
+  }
+  const out = [];
+  for (const x of cand.values()) {
+    if (x.s < 6) continue;
+    x.s += Math.min(3, playCountFor(x.c.id) * 0.5);
+    out.push(x);
+  }
+  return out.sort((a, b) => b.s - a.s || a.c.name.localeCompare(b.c.name)).slice(0, 200);
+}
+// Lá là support chính của chủ bài (cùng tộc / nhắc tên / đi chung lối chơi) thì không coi là xung đột
+const sugStrong = scored => new Set(scored.filter(x => [...x.why.keys()].some(w => /^Cùng tộc|^Nhắc tên|nhắc tên lá này|^Đi chung|hỗ trợ tộc|^Hỗ trợ tộc/.test(w))).map(x => x.c.id));
+function sugConflicts(prof, d, strong){
+  const inDeck = d ? new Set([...d.main, ...d.extra, ...d.side]) : new Set(), out = [], seen = new Set();
+  for (const r of SUG_CONFLICT) if (r.when(prof)) for (const c of sugPick(r.names)) {
+    if (seen.has(c.id) || strong.has(c.id) || prof.keys.some(k => k.id === c.id)) continue;
+    seen.add(c.id); out.push({c, why:r.why, inDeck:inDeck.has(c.id)});
+  }
+  return out.sort((a, b) => b.inDeck - a.inDeck);
+}
+function sugWeak(prof, strong){
+  return SUG_WEAK.filter(r => r.when(prof)).map(r => ({title:r.title, tip:r.tip, threats:sugPick(r.threats).filter(c => !strong.has(c.id) && !prof.keys.some(k => k.id === c.id)), answers:sugPick(r.answers)})).filter(r => r.threats.length);
+}
+
+/* ----- Trang gợi ý ----- */
+const SUG_MAX = 3;
+S.sug = {tab:'add', kind:'all', hideOwned:true, shown:30, res:null};
+function openSuggest(){
+  const d = curDeck(); if (!d) return;
+  d.keys = (d.keys || []).filter(id => cardOf(id) && S.allowedSet.has(id));
+  if (!d.keys.length) d.keys = sugGuessKeys(d);
+  S.sug.shown = 30; S.sug.res = null;
+  renderSuggest();
+  if ($('#sugPage').classList.contains('hidden')) show('#sugPage');
+  const b = $('#sugPage .dp-body'); if (b) b.scrollTop = 0;
+}
+// Đoán chủ bài khi deck chưa chọn: lá nhiều bản nhất, không phải lá chung
+function sugGuessKeys(d){
+  const g = new Map(); d.main.forEach(id => g.set(id, (g.get(id) || 0) + 1));
+  return [...g.entries()].filter(([id]) => cardOf(id) && kindOf(cardOf(id)) === 'monster' && playCountFor(id) < 12)
+    .sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id]) => id);
+}
+function toggleKey(d, id){
+  const i = d.keys.indexOf(id);
+  if (i >= 0) d.keys.splice(i, 1);
+  else { if (d.keys.length >= SUG_MAX) return toast('Chọn tối đa 3 chủ bài'); d.keys.push(id); }
+  d.updated = Date.now(); saveDecks(); S.sug.shown = 30; S.sug.res = null; renderSuggest(); renderDeck();
+}
+function sugResult(d){
+  const sig = d.keys.join(',') + '|' + (S.play.data ? S.play.data.v : '');
+  if (S.sug.res && S.sug.res.sig === sig) return S.sug.res;
+  const keys = d.keys.map(cardOf).filter(Boolean), prof = sugProfile(keys), list = sugScore(keys), strong = sugStrong(list);
+  return S.sug.res = {sig, keys, prof, list, strong, plays:sugPlays(keys), weak:sugWeak(prof, strong)};
+}
+function sugAddBtns(d, c, row, zones, onDone){
+  const n = copiesInDeck(d, c.id), lim = limitOf(c.id);
+  const press = z => e => { e.stopPropagation(); if (addToDeck(d, c.id, z)) { rememberDeck(d); renderDeck(); renderDecks(); toast(`Đã thêm ${c.name}`); onDone(); } };
+  return el('span', {class:'pbtns'}, el('span', {class:'pn' + (n ? ' has' : '')}, `${n}/${lim}`),
+    zones.includes('main') ? el('span', {class:'pb', role:'button', onclick:press('auto')}, isExtra(c) ? '+E' : '+M') : null,
+    zones.includes('side') ? el('span', {class:'pb s', role:'button', onclick:press('side')}, '+S') : null);
+}
+function sugRow(d, c, list, why, opts = {}){
+  const row = cardTile(c, list, {noPlus:true});
+  const lv = row.querySelector('.lv'); if (lv) lv.remove();
+  if (why) row.querySelector('.info').append(el('span', {class:'why' + (opts.bad ? ' bad' : '')}, why));
+  if (opts.zones) row.append(sugAddBtns(d, c, row, opts.zones, () => row.replaceWith(sugRow(d, c, list, why, opts))));
+  return row;
+}
+function sugWhy(x){
+  const w = [...x.why.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
+  return w.slice(0, 2).join(' · ') + (w.length > 2 ? ` · +${w.length - 2} lý do` : '');
+}
+function renderSuggest(){
+  const d = curDeck(); if (!d) return;
+  const tool = (ico, label, fn) => { const b = el('button', {class:'ib', 'aria-label':label, title:label, onclick:fn}); b.innerHTML = ico; return b; };
+  // Chủ bài đang chọn + dải lá trong deck để chạm chọn
+  const g = new Map(); [...d.main, ...d.extra].forEach(id => g.set(id, (g.get(id) || 0) + 1));
+  const deckCards = [...g.keys()].map(cardOf).filter(Boolean).sort((a, b) => (d.keys.includes(b.id) - d.keys.includes(a.id)) || g.get(b.id) - g.get(a.id) || a.name.localeCompare(b.name));
+  const keys = d.keys.map(cardOf).filter(Boolean);
+  const head = [
+    el('p', {class:'note', style:'margin:2px 2px 8px'}, 'Chọn 1–3 lá là trụ cột của deck. App đọc hiệu ứng (card text), tộc bài và các lối chơi mẫu để gợi ý lá nên thêm, lá không nên ghép chung và điểm yếu khi gặp đối thủ.'),
+    el('div', {class:'dsec'}, `Chủ bài (${keys.length}/${SUG_MAX})`),
+    keys.length ? el('div', {class:'kchips'}, keys.map(c => el('span', {class:'kchip'}, el('img', {alt:'', ...imgAttrs(c.id)}), el('span', {}, c.name),
+      el('button', {class:'kx', 'aria-label':'Bỏ chủ bài ' + c.name, onclick:() => toggleKey(d, c.id)}, '×')))) : el('div', {class:'note', style:'margin:4px 2px'}, 'Chưa chọn chủ bài.'),
+    deckCards.length ? [el('div', {class:'note', style:'margin:8px 2px 4px'}, 'Chạm vào lá trong deck để chọn / bỏ chủ bài:'),
+      el('div', {class:'kstrip'}, deckCards.map(c => el('button', {class:'kc' + (d.keys.includes(c.id) ? ' on' : ''), onclick:() => toggleKey(d, c.id)}, el('img', {alt:'', loading:'lazy', ...imgAttrs(c.id)}), c.name)))] : null,
+    el('button', {class:'btn sm', style:'margin:4px 0 6px', onclick:() => keySearch(d)}, '🔍 Tìm chủ bài trong card pool')];
+  let body;
+  if (!keys.length) body = el('div', {class:'empty'}, 'Chọn ít nhất 1 chủ bài để xem gợi ý.');
+  else {
+    const R = sugResult(d), owned = new Set([...d.main, ...d.extra, ...d.side]);
+    const conf = sugConflicts(R.prof, d, R.strong);
+    const tabs = [['add', 'Nên thêm', R.list.length], ['play', 'Lối chơi', R.plays.length], ['bad', 'Không nên ghép', conf.length], ['weak', 'Điểm yếu', R.weak.length]];
+    const seg = el('div', {class:'seg stabs'}, tabs.map(([k, t, n]) => el('button', {class:S.sug.tab === k ? 'on' : '', onclick:() => { S.sug.tab = k; S.sug.shown = 30; renderSuggest(); }}, t, el('small', {}, ` ${n}`))));
+    let content;
+    if (S.sug.tab === 'add') {
+      const KIND = [['all', 'Tất cả'], ['monster', 'Quái'], ['spell', 'Phép'], ['trap', 'Bẫy'], ['extra', 'Extra']];
+      const okKind = c => S.sug.kind === 'all' || (S.sug.kind === 'extra' ? isExtra(c) : !isExtra(c) && kindOf(c) === S.sug.kind);
+      const list = R.list.filter(x => okKind(x.c) && !(S.sug.hideOwned && owned.has(x.c.id)));
+      const shown = list.slice(0, S.sug.shown), cards = shown.map(x => x.c);
+      content = [
+        el('div', {class:'pfil'}, KIND.map(([k, t]) => el('button', {class:S.sug.kind === k ? 'on' : '', onclick:() => { S.sug.kind = k; S.sug.shown = 30; renderSuggest(); }}, t))),
+        el('label', {class:'check', style:'margin:6px 2px 8px;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)'},
+          el('input', {type:'checkbox', checked:S.sug.hideOwned, onchange:e => { S.sug.hideOwned = e.target.checked; renderSuggest(); }}), 'Ẩn lá đã có trong deck'),
+        list.length ? el('div', {class:'rlist'}, shown.map(x => sugRow(d, x.c, cards, sugWhy(x), {zones:['main', 'side']}))) : el('div', {class:'empty'}, 'Không có lá nào khớp.'),
+        list.length > shown.length ? el('button', {class:'btn', style:'width:100%;margin-top:8px', onclick:() => { S.sug.shown += 30; renderSuggest(); }}, `Xem thêm (${list.length - shown.length} lá)`) : null,
+        el('p', {class:'note', style:'margin-top:10px'}, 'Lý do được ghi dưới tên lá. Bấm +M / +E để thêm vào Main / Extra, +S để thêm vào Side.')];
+    } else if (S.sug.tab === 'play') {
+      content = R.plays.length ? [el('p', {class:'note', style:'margin:2px 2px 8px'}, 'Các lối chơi mẫu có dùng chủ bài của bạn — mở ra để xem combo và tạo deck từ mẫu.'),
+        el('div', {class:'dlist'}, R.plays.map(({p, hit}) => playCard(Object.assign({}, p, {_hit:hit.map(c => c.name).join(', ')}))))]
+        : el('div', {class:'empty'}, 'Chưa có lối chơi mẫu nào dùng các chủ bài này. Xem tab "Nên thêm" để tự ghép.');
+    } else if (S.sug.tab === 'bad') {
+      const cards = conf.map(x => x.c);
+      content = conf.length ? [el('p', {class:'note', style:'margin:2px 2px 8px'}, 'Các lá này khoá luôn cả bạn khi đi chung với chủ bài. Lá đang có trong deck được đưa lên đầu.'),
+        el('div', {class:'rlist'}, conf.map(x => {
+          const row = sugRow(d, x.c, cards, (x.inDeck ? '⚠ Đang có trong deck · ' : '') + x.why, {bad:true});
+          if (x.inDeck) row.append(el('span', {class:'pbtns'}, el('span', {class:'pb s', role:'button', onclick:e => { e.stopPropagation(); ['main', 'extra', 'side'].forEach(z => { while (zoneCount(d, x.c.id, z)) removeFromDeck(d, x.c.id, z); }); renderDeck(); renderDecks(); S.sug.res = null; renderSuggest(); toast(`Đã bỏ ${x.c.name} khỏi deck`); }}, 'Bỏ')));
+          return row;
+        }))] : el('div', {class:'empty'}, 'Không thấy lá nào xung đột rõ với chủ bài.');
+    } else {
+      content = R.weak.length ? [el('p', {class:'note', style:'margin:2px 2px 8px'}, 'Lá đối thủ có thể dùng để chặn lối chơi này, và lá nên để ở Side Deck để gỡ.'),
+        R.weak.map(w => [el('div', {class:'dsec'}, '🛡 ' + w.title), w.tip ? el('p', {class:'note', style:'margin:0 2px 6px'}, w.tip) : null,
+          el('div', {class:'note', style:'margin:2px'}, 'Đối thủ có thể dùng:'), el('div', {class:'rlist'}, w.threats.map(c => sugRow(d, c, w.threats, '', {}))),
+          w.answers.length ? [el('div', {class:'note', style:'margin:8px 2px 2px'}, 'Gợi ý cho Side Deck:'), el('div', {class:'rlist'}, w.answers.map(c => sugRow(d, c, w.answers, '', {zones:['side']})))] : null])]
+        : el('div', {class:'empty'}, 'Chưa thấy điểm yếu rõ ràng cho các chủ bài này.');
+    }
+    body = [seg, el('div', {style:'margin-top:10px'}, content)];
+  }
+  fill($('#sugPage'),
+    el('div', {class:'dp-bar'}, tool(ICO_BACK, 'Quay lại', () => closeModal('#sugPage')),
+      el('h2', {style:'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}, 'Gợi ý theo chủ bài', el('small', {class:'edit'}, ' · ' + d.name))),
+    el('div', {class:'dp-body'}, el('div', {class:'dp-inner', style:'padding-bottom:40px'}, head, body)));
+}
+// Tìm chủ bài trong toàn bộ card pool
+function keySearch(d){
+  const inp = el('input', {class:'tin', type:'search', placeholder:'Tên lá, vd. Junk Synchron', autocomplete:'off'});
+  const list = el('div', {class:'rlist', style:'max-height:55vh;overflow:auto;margin-top:8px'});
+  const run = () => {
+    const q = inp.value.trim();
+    const res = q ? filterCards(S.pool, q, defaultFilter()).slice(0, 40) : [];
+    fill(list, res.length ? res.map(c => { const r = cardTile(c, res, {noPlus:true, onClick:() => { closeModal('#miniSheet'); setTimeout(() => { if (!d.keys.includes(c.id)) toggleKey(d, c.id); }, 60); }}); if (d.keys.includes(c.id)) r.classList.add('on'); return r; })
+      : el('div', {class:'note', style:'padding:8px'}, q ? 'Không tìm thấy lá nào.' : 'Gõ tên lá để tìm.'));
+  };
+  let t; inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 180); });
+  sheet('Chọn chủ bài', inp, list);
+  run(); setTimeout(() => inp.focus(), 50);
+}
 
 /* ================= Điều hướng ================= */
 function setTab(t, fromBack){

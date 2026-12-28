@@ -18,8 +18,8 @@ www/index.html   Bộ khởi động (loader). KHÔNG chứa giao diện. Mỗi 
                  (ota_prev_*) và tự quay về nếu bản mới lỗi (cờ ota_booting/ota_bad).
                  → Sửa app.html rồi commit là mọi máy TỰ CẬP NHẬT, không cần cài lại.
 www/app.html     TOÀN BỘ giao diện + logic (1 file HTML/CSS/JS thuần, không framework, không build step).
-                 Tab: Tra cứu (danh sách kiểu Yugipedia, bộ lọc chọn nhiều), Sưu tập, Deck, Banlist, Luật
-                 (khu Quản lý/PIN mở từ tab Luật). Hàm lọc dùng chung: filterCards(list, query, filter).
+                 Tab: Tra cứu (danh sách kiểu Yugipedia, bộ lọc chọn nhiều), Sưu tập, Deck, Banlist, Thông tin (data-tab="rules")
+                 (khu Quản lý/PIN mở từ tab Thông tin). Hàm lọc dùng chung: filterCards(list, query, filter).
                  Bộ sưu tập & deck lưu localStorage (ygo_cols, ygo_decks) — chỉ passcode.
                  Deck: {id,name,main[],extra[],side[]} (mảng passcode, lặp = nhiều bản); validateDeck(d) → {ok, err[]}.
                  Thêm lá kiểu Yugipedia: S.addMode (deck id) → tab Tra cứu hiện #addBar (Main/Side, nguồn = bộ sưu tập),
@@ -33,7 +33,7 @@ www/config.json  Card pool + banlist + luật + appName + adminPinHash (SHA-256 
                    "deckSize": {"mainMin":40,"mainMax":60,"extraMax":15,"sideMax":15}
                    "deckRules": [{"name":"Tối đa 3 lá Gemini","match":{"typeIncludes":["Gemini"]},"max":3,"zones":["main","extra","side"]}]
                    match hỗ trợ: frameType, typeIncludes, race, attribute, archetype, kind (monster/spell/trap), ids — mỗi trường là mảng.
-                   → Khi nhóm bịa luật mới: thêm một mục vào deckRules (không cần sửa code, app tự áp dụng + hiện ở tab Luật).
+                   → Khi nhóm bịa luật mới: thêm một mục vào deckRules (không cần sửa code, app tự áp dụng + hiện ở tab Thông tin).
                  App tự tải bản mới từ raw GitHub khi có mạng. KHÔNG commit trường remoteConfigUrl (CI tự thêm).
                  Phải là JSON hợp lệ — từng bị hỏng do dán đè thiếu (nhớ validate trước khi commit).
 www/version.json Chỉ phục vụ loader đời cũ (APK ≤ 1.0.8). Có thể bỏ qua.

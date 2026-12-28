@@ -3,7 +3,7 @@
 App tra cứu bài và build deck Yu-Gi-Oh! cho nhóm, theo format **Classic 2014 · No Pendulum · No Link**: lá TCG trước thời ARC-V (trước 11/07/2014) cộng support của các tộc bài cũ ra đến 01/03/2016, banlist TCG 7/2014 có chỉnh theo nhóm.
 Card pool **6.405 lá**, **132 lối chơi mẫu** đã test, gợi ý lá theo chủ bài. Dùng được khi không có mạng và tự cập nhật.
 
-> Trong app có sẵn **Hướng dẫn sử dụng**: bấm nút **?** ở góc trên, hoặc vào tab **Luật** → **📖 Hướng dẫn sử dụng app**.
+> Trong app có sẵn **Hướng dẫn sử dụng**: bấm nút **?** ở góc trên, hoặc vào tab **Thông tin** → **📖 Hướng dẫn sử dụng app**.
 
 ---
 
@@ -14,7 +14,7 @@ Card pool **6.405 lá**, **132 lối chơi mẫu** đã test, gợi ý lá theo 
 2. Đợi trang tải xong (thấy danh sách lá bài).
 3. Bấm nút **Chia sẻ** (ô vuông có mũi tên lên, ở thanh dưới hoặc thanh trên) → kéo xuống chọn **Thêm vào MH chính** → **Thêm**.
 4. Mở app **HLTmemories** từ màn hình chính (biểu tượng giống app thường, mở toàn màn hình).
-5. Muốn xem hình khi không có mạng: tab **Luật** → **Tải hết hình để xem offline** (khoảng 100 MB, dùng Wi-Fi).
+5. Muốn xem hình khi không có mạng: tab **Thông tin** → **Tải hết hình để xem offline** (khoảng 100 MB, dùng Wi-Fi).
 
 ### Android, cách dễ nhất (không cần tải file)
 1. Mở **Chrome**, vào **https://cavang111.github.io/ygo_hlt/**
@@ -74,9 +74,9 @@ Card pool **6.405 lá**, **132 lối chơi mẫu** đã test, gợi ý lá theo 
 - Ở một deck hoặc bộ sưu tập, bấm **Chia sẻ**: mã chia sẻ (bắt đầu bằng `HLT1`), danh sách tên lá (gửi Zalo) hoặc file **.ydk** (EDOPro, YGOPRODeck…).
 - Người nhận vào tab **Deck** hoặc **Sưu tập** → **Nhập mã** → dán mã hoặc nội dung file .ydk.
 
-### Banlist & Luật
+### Banlist & Thông tin
 - Tab **Banlist**: danh sách Cấm / Giới hạn / Bán giới hạn.
-- Tab **Luật**: card pool, luật thống nhất của nhóm (lượt đầu, 2v2, Battle Royal, End Phase…), các điều app tự kiểm tra khi build deck, và nút **Hướng dẫn sử dụng app**.
+- Tab **Thông tin**: card pool, luật thống nhất của nhóm (lượt đầu, 2v2, Battle Royal, End Phase…), các điều app tự kiểm tra khi build deck, và nút **Hướng dẫn sử dụng app**.
 
 ---
 

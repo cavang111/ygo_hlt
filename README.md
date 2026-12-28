@@ -1,7 +1,7 @@
 # HLTmemories
 
 App tra cứu bài và build deck Yu-Gi-Oh! cho nhóm, theo format **Classic 2014 · No Pendulum · No Link**: lá TCG trước thời ARC-V (trước 11/07/2014) cộng support của các tộc bài cũ ra đến 01/03/2016, banlist TCG 7/2014 có chỉnh theo nhóm.
-Card pool **6.482 lá**, **132 lối chơi mẫu** đã test, gợi ý lá theo chủ bài. Dùng được khi không có mạng và tự cập nhật.
+Card pool **6.482 lá**, **138 lối chơi mẫu** đã test, gợi ý lá theo chủ bài. Dùng được khi không có mạng và tự cập nhật.
 
 > Trong app có sẵn **Hướng dẫn sử dụng**: bấm nút **?** ở góc trên, hoặc vào tab **Thông tin** → **📖 Hướng dẫn sử dụng app**.
 
@@ -48,7 +48,7 @@ Card pool **6.482 lá**, **132 lối chơi mẫu** đã test, gợi ý lá theo 
 - Thông tin lá giữ nguyên tiếng Anh như lá thật. Ở phần **Hiệu ứng**, bấm **Song ngữ** để xem thêm bản dịch tiếng Việt tham khảo (bản tiếng Anh là chuẩn; hiện mới dịch một phần).
 
 ### Lối chơi
-- 132 deck mẫu: Meta, Vui, theo Type/Attribute, Cầu may, Hiếm/Độc lạ, Burn, Kiểm soát, Combo, Thắng đặc biệt.
+- 138 deck mẫu: Meta, Vui, theo Type/Attribute, Cầu may, Hiếm/Độc lạ, Burn, Kiểm soát, Combo, Thắng đặc biệt.
 - Ô tìm kiếm tìm theo tên deck, kiểu chơi hoặc **tên lá có trong deck**. Lọc theo nhóm, chế độ **1v1 / 2v2 / Battle Royal** và độ ổn định.
 - Mỗi lối chơi có hướng dẫn combo, kết quả bốc thử 40.000 tay bài, lá mở đầu và card list. Bấm **＋ Tạo deck từ mẫu** hoặc **Xuất .ydk**.
 - Đang xem một lá, bấm **💡 Lối chơi (n)** để xem các deck mẫu có dùng lá đó.

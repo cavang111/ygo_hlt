@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
-<meta name="app-version" content="2026122812">
+<meta name="app-version" content="2026122813">
 <meta name="description" content="Tra cứu thẻ bài theo card pool và banlist riêng của nhóm">
 <title>HLTmemories</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -176,6 +176,81 @@ table.rules td:first-child{color:var(--mute);width:42%}
 .dp .desc{margin-top:0;background:rgba(30,36,54,.85)}
 .dp .kv{background:rgba(30,36,54,.6);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .dp-hint{text-align:center;color:var(--mute);font-size:12px;margin-top:14px}
+/* ===== Đấu (Duel) ===== */
+.hbtn.duelb{margin-left:auto;font-size:15px}
+.hbtn.duelb + .hbtn{margin-left:8px}
+.dclock{background:none;border:1px solid var(--line);border-radius:9px;color:var(--mute);font-variant-numeric:tabular-nums;padding:5px 8px;font-size:13px;margin-right:4px}
+.dp-body.duel{padding:10px 10px calc(14px + var(--safe-b));display:flex;flex-direction:column;gap:9px;max-width:620px;width:100%;margin:0 auto}
+.dwin{background:rgba(224,180,76,.14);border:1px solid var(--gold);border-radius:14px;padding:12px;text-align:center;font-size:20px;font-weight:700;color:var(--gold2)}
+.dwin small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:4px}
+.dturn{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 10px}
+.dth{display:flex;align-items:center;gap:4px;font-size:15px}
+.dph{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0 6px}
+.dph button{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 0;font-size:11.5px;color:var(--mute)}
+.dph button.done{color:#8fa0c4}
+.dph button.on{background:rgba(224,180,76,.16);border-color:var(--gold);color:var(--gold2);font-weight:700}
+.dtip{display:flex;gap:8px;align-items:center}
+.dtxt{flex:1;min-width:0}
+.dtip p{margin:0 0 2px;font-size:12.5px;color:#c4cde4;line-height:1.4}
+.dtip > button{flex:none;align-self:flex-end}
+.dplayers{display:grid;gap:8px}
+.dplayers.n2{grid-template-columns:1fr 1fr}
+.dplayers.n3{grid-template-columns:1fr 1fr 1fr}
+.dplayers.n4{grid-template-columns:1fr 1fr}
+.dpl{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 8px 9px;color:var(--text);text-align:center;position:relative;min-width:0}
+.dpl.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(224,180,76,.18)}
+.dpl.cur .dpn{color:var(--gold2)}
+.dpl.out{opacity:.55}
+.dpn{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;gap:5px}
+.turnmark{font-size:11px;color:var(--gold)}
+.team{font-size:10.5px;border-radius:6px;padding:1px 5px;font-weight:600}
+.team.tA{background:#1f3d6e;color:#9cc4ff}.team.tB{background:#5a2330;color:#ffadb8}
+.dlp{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px;margin:4px 0 6px;line-height:1.05}
+.dplayers.n3 .dlp{font-size:26px}
+.dplayers.n4 .dlp{font-size:28px;margin:2px 0 4px}
+.dplayers.n3 .dpl,.dplayers.n4 .dpl{padding:7px 6px 7px}
+.dlp.hit{animation:dhit .55s ease}
+.dlp.heal{animation:dheal .55s ease}
+@keyframes dhit{0%{color:#ff5a5f;transform:scale(1.12)}100%{color:inherit;transform:none}}
+@keyframes dheal{0%{color:#4fd18f;transform:scale(1.12)}100%{color:inherit;transform:none}}
+.dbar{height:5px;background:var(--bg);border-radius:3px;overflow:hidden}
+.dbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--green))}
+.dout{font-size:12px;color:#ff9a9d;font-weight:700}
+.dcalc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px}
+.dtarget{display:flex;align-items:baseline;gap:5px;font-size:13px;color:var(--mute);margin-bottom:7px}
+.dtarget b{color:var(--gold2)}
+.din{margin-left:auto;font-size:22px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.din.ph{font-size:13px;font-weight:400;color:var(--mute)}
+.dkeys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dk{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 0;font-size:18px;color:var(--text);font-variant-numeric:tabular-nums}
+.dk:active{background:var(--panel2)}
+.dk.q{color:#ff9a9d;font-size:15px;font-weight:600}
+.dk.q.heal{color:#7ee0aa}
+.dk.half,.dk.clr{color:var(--gold2);font-size:16px}
+.dk.minus,.dk.plus{grid-column:span 2;font-size:16px;font-weight:700}
+.dk.minus{background:#4a1d22;border-color:#7a2a2d;color:#ffb3b6}
+.dk.plus{background:#163a2a;border-color:#23603f;color:#9df0c2}
+.duelt{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.dsetup .duelt{grid-template-columns:repeat(3,1fr)}
+.duelt .btn{justify-content:center;padding:8px 2px;font-size:12px;flex-direction:column;gap:2px;white-space:normal;text-align:center;line-height:1.2}
+.duelt .btn .ic{font-size:17px}
+.duelt .btn:disabled{opacity:.4}
+.dtoss{min-height:120px;text-align:center}
+.tossrow{display:flex;gap:14px;justify-content:center;margin:8px 0}
+.coin{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;animation:dflip .7s ease both}
+.coin.h{background:radial-gradient(circle at 35% 30%,#ffe9a6,#c9952b);color:#3a2a05;border:3px solid #f3d27a}
+.coin.t{background:radial-gradient(circle at 35% 30%,#c9d2ea,#6b7898);color:#141a2a;border:3px solid #aab6d6}
+@keyframes dflip{0%{transform:rotateY(0) scale(.6);opacity:.2}60%{transform:rotateY(900deg) scale(1.1)}100%{transform:rotateY(1080deg) scale(1);opacity:1}}
+.die{width:84px;height:84px;border-radius:16px;background:#f4f1ea;color:#151a28;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:droll .6s ease both}
+.die span{font-size:44px;line-height:1}.die b{font-size:14px}
+@keyframes droll{0%{transform:rotate(-200deg) scale(.5);opacity:.2}100%{transform:none;opacity:1}}
+.tossres{font-size:19px;font-weight:700;color:var(--gold2);margin:6px 0 4px}
+.dlog{padding-left:20px;margin:0;font-size:13.5px;line-height:1.55;max-height:60vh;overflow:auto}
+.dlog small{color:var(--mute)}
+.dsetup .fg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.dsetup select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--text);width:100%}
+@media(max-height:860px){.dk{padding:9px 0;font-size:17px}.dp-body.duel{gap:7px}}
+@media(max-height:760px){.dlp{font-size:30px}.dk{padding:7px 0}.dtip p{font-size:12px}.dph button{padding:5px 0}}
 .fgrp{margin-bottom:10px}
 .archsel{display:flex;flex-wrap:wrap;gap:6px}
 .archsel .fc.add{border-style:dashed;color:var(--gold2)}
@@ -343,6 +418,7 @@ table.rules td:first-child{color:var(--mute);width:42%}
   <div class="brand">
     <img src="icons/icon-192.png" alt="">
     <div><h1 id="appName">HLTmemories</h1><small id="formatName"></small></div>
+    <button class="hbtn duelb" id="duelBtn" aria-label="Đấu: tính LP, đồng xu, xúc xắc" title="Đấu: tính LP, đồng xu, xúc xắc">⚔</button>
     <button class="hbtn" id="helpBtn" aria-label="Hướng dẫn sử dụng" title="Hướng dẫn sử dụng">?</button>
   </div>
   <div id="searchWrap">
@@ -444,6 +520,7 @@ table.rules td:first-child{color:var(--mute);width:42%}
 <div class="dp hidden" id="playPage"></div>
 <div class="dp hidden" id="pickPage"></div>
 <div class="dp hidden" id="helpPage"></div>
+<div class="dp hidden" id="duelPage"></div>
 <!-- Chi tiết (toàn màn hình, kiểu Yugipedia) -->
 <div class="dp hidden" id="detailPage"></div>
 <!-- Hộp thoại phụ -->
@@ -1007,7 +1084,7 @@ function renderArchPicker(){
   let rows = idx.list.filter(x => words.every(w => x.na.includes(w)));
   // Gõ chữ: tộc bắt đầu bằng chữ đó lên trước
   const starts = x => q && (x.na.startsWith(q) || x.na.split(' ').some(p => p.startsWith(words[0]))) ? 0 : 1;
-  rows.sort((x, y) => starts(x) - starts(y) || (S.archSort === 'n' ? y.n - x.n : 0) || x.a.localeCompare(y.a));
+  rows.sort((x, y) => starts(x) - starts(y) || (S.archSort === 'n' ? y.n - x.n : 0) || x.na.localeCompare(y.na));   // bỏ dấu câu khi xếp A→Z ("C" xếp vào vần C)
   $('#archSort').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === S.archSort));
   $('#archPicked').replaceChildren(...S.filter.archs.map(a => el('button', {class:'fc on', type:'button', onclick:() => toggleArch(a)}, a, el('span', {class:'xx'}, ' ×'))));
   const frag = document.createDocumentFragment();
@@ -1047,7 +1124,7 @@ function show(sel){
   o.classList.remove('hidden'); document.body.style.overflow = 'hidden';
   if (!wasOpen && useHistory) history.pushState({modal:sel}, '');
 }
-function hide(sel){ $(sel).classList.add('hidden'); if (sel === '#deckPage' && !S.addMode) { S.deckOpen = null; if (S.tab === 'decks') renderDecks(); } if (!anyOpen().length) document.body.style.overflow = ''; }
+function hide(sel){ $(sel).classList.add('hidden'); if (sel === '#duelPage') duelClosed(); if (sel === '#deckPage' && !S.addMode) { S.deckOpen = null; if (S.tab === 'decks') renderDecks(); } if (!anyOpen().length) document.body.style.overflow = ''; }
 function closeModal(sel){ if (useHistory && history.state && history.state.modal === sel) history.back(); else hide(sel); }
 // Lùi một bước trong app. Trả về false nếu đã ở trang chủ.
 function stepBack(){
@@ -1236,7 +1313,8 @@ function renderRules(){
   const cnt = k => n.filter(x => x === k).length;
   const page = $('#page-rules');
   fill(page, 
-    el('button', {class:'btn gold', style:'width:100%;margin-bottom:12px;justify-content:center', onclick:openHelp}, '📖 Hướng dẫn sử dụng app'),
+    el('button', {class:'btn gold', style:'width:100%;margin-bottom:8px;justify-content:center', onclick:openHelp}, '📖 Hướng dẫn sử dụng app'),
+    el('button', {class:'btn', style:'width:100%;margin-bottom:12px;justify-content:center', onclick:openDuel}, '⚔ Đấu: tính LP, đồng xu, xúc xắc'),
     el('div', {class:'section'}, el('h2', {}, S.cfg.formatName || 'Format'),
       el('div', {class:'stats'},
         el('div', {class:'stat'}, el('b', {}, S.allowedSet.size.toLocaleString('vi-VN')), el('span', {}, 'Lá hợp lệ')),
@@ -2496,6 +2574,13 @@ const HELP = [
     ['Tab <b>Banlist</b>: các lá Cấm / Giới hạn / Bán giới hạn của format.',
       'Tab <b>Thông tin</b>: card pool, luật thống nhất của nhóm (lượt đầu, 2v2, Battle Royal, “your opponent”, End Phase…) và các điều app tự kiểm tra khi build deck.',
       'Người quản lý (có mã PIN) chỉnh card pool và banlist ở mục <b>Quản lý</b> cuối tab Thông tin.']],
+  ['⚔ Đấu: tính LP, đồng xu, xúc xắc',
+    {ol:['Bấm nút <b>⚔</b> ở góc trên (cạnh dấu ?) hoặc trong tab <b>Thông tin</b>.',
+      'Chọn kiểu đấu (<b>1 đấu 1</b>, <b>2 đấu 2</b>, <b>Battle Royal</b> 3–4 người), gõ tên, chọn ai đi trước (hoặc bốc ngẫu nhiên) → <b>Bắt đầu</b>. Mỗi người <b>4.000 LP</b> theo luật nhóm.',
+      'Chạm vào ô của một người để chọn, rồi bấm nhanh <b>−500 / −1.000 / −1.500 / −2.000</b>, hoặc gõ số và bấm <b>− Trừ LP</b> / <b>+ Cộng LP</b>. Nút <b>½</b> trả một nửa LP.',
+      'Thanh <b>Lượt</b> ghi lượt mấy, của ai và đang ở phase nào, kèm lời nhắc luật cho phase đó (lượt đầu không được tấn công, tay tối đa 6 lá, luật End Phase khi đấu nhiều người…). Bấm <b>Lượt sau</b> khi hết lượt.',
+      '<b>🪙 Đồng xu</b> (1–3 đồng) và <b>🎲 Xúc xắc</b> (1–2 viên), <b>↶ Hoàn tác</b> khi bấm nhầm, <b>📜 Lịch sử</b> ghi lại mọi thay đổi. Đồng hồ ở góc trên: chạm để tạm dừng.',
+      'Ván đang đấu được lưu lại: thoát app mở lại vẫn còn. Bấm <b>Ván mới</b> để đấu ván khác.']}],
   ['📲 Cài đặt & cập nhật',
     ['<b>iPhone / iPad</b>: mở <b>Safari</b> → vào <b>cavang111.github.io/ygo_hlt</b> → nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) → <b>Thêm vào MH chính</b> → <b>Thêm</b>.',
       '<b>Android</b>: mở <b>Chrome</b> → vào địa chỉ trên → <b>⋮</b> → <b>Thêm vào màn hình chính</b> / <b>Cài đặt ứng dụng</b>. Hoặc cài file APK ở trang Releases trên GitHub.',
@@ -2520,6 +2605,280 @@ function renderHelp(){
       el('p', {class:'note', style:'margin:2px 2px 10px'}, `HLTmemories — tra cứu bài và build deck Yu-Gi-Oh! theo format ${S.cfg.formatName || 'của nhóm'}. Chạm vào từng mục để mở.`),
       HELP.map(([t, ...body], i) => el('details', i === 0 ? {open:true} : {}, el('summary', {}, t), body.map(part))))));
 }
+
+/* ================= Đấu (Duel): LP, đồng xu, xúc xắc, lượt & phase ================= */
+const LS_DUEL = 'ygo_duel', LS_DUEL_NAMES = 'ygo_duel_names';
+const DUEL_LP = 4000;   // luật nhóm: 4.000 LP như anime
+const DUEL_MODES = [
+  ['1v1', '1 đấu 1', 2],
+  ['2v2', '2 đấu 2', 4],
+  ['br3', 'Battle Royal 3 người', 3],
+  ['br4', 'Battle Royal 4 người', 4],
+];
+const PHASES = ['Draw', 'Standby', 'Main 1', 'Battle', 'Main 2', 'End'];
+const DUEL_QUICK = [-500, -1000, -1500, -2000];
+S.duel = null; S.duelIn = ''; S.duelSetup = null; S.duelTick = null; S.duelLock = null;
+
+function duelLoad(){ try { const d = JSON.parse(localStorage.getItem(LS_DUEL) || 'null'); return d && Array.isArray(d.players) && d.players.length ? d : null; } catch(e) { return null; } }
+function duelSave(){ try { localStorage.setItem(LS_DUEL, JSON.stringify(S.duel)); } catch(e) {} }
+const fmtLP = n => Math.max(0, n).toLocaleString('vi-VN');
+const modeOf = k => DUEL_MODES.find(m => m[0] === k) || DUEL_MODES[0];
+function duelNames(){ try { return JSON.parse(localStorage.getItem(LS_DUEL_NAMES) || '[]'); } catch(e) { return []; } }
+
+function openDuel(){
+  if (!S.duel) S.duel = duelLoad();
+  S.duelIn = '';
+  renderDuel();
+  if ($('#duelPage').classList.contains('hidden')) show('#duelPage');
+  duelWake(true);
+  clearInterval(S.duelTick); S.duelTick = setInterval(duelClock, 1000);
+}
+// Giữ màn hình sáng khi đang đấu (nếu máy hỗ trợ)
+async function duelWake(on){
+  try {
+    if (on && !S.duelLock && navigator.wakeLock) S.duelLock = await navigator.wakeLock.request('screen');
+    if (!on && S.duelLock) { await S.duelLock.release(); S.duelLock = null; }
+  } catch(e) { S.duelLock = null; }
+}
+function duelClosed(){ clearInterval(S.duelTick); S.duelTick = null; duelWake(false); }
+
+/* ---------- Ván mới ---------- */
+function duelNewSetup(){
+  const names = duelNames(), prev = S.duel;
+  S.duelSetup = {mode:prev ? prev.mode : '1v1', lp:prev ? prev.start : DUEL_LP, names:[0, 1, 2, 3].map(i => names[i] || ''), first:'rand'};
+  renderDuel();
+}
+function duelStart(){
+  const st = S.duelSetup, [mode, , n] = modeOf(st.mode);
+  const lp = Math.max(100, Math.min(99999, parseInt(st.lp, 10) || DUEL_LP));
+  const names = st.names.slice(0, n).map((x, i) => (x || '').trim() || `Người ${i + 1}`);
+  localStorage.setItem(LS_DUEL_NAMES, JSON.stringify(st.names.map(x => (x || '').trim())));
+  // 2v2: thứ tự lượt A1 → B1 → A2 → B2 (2 người cùng đội không đi liền nhau)
+  const players = names.map((name, i) => ({name, lp, out:false, team:mode === '2v2' ? (i % 2 ? 'B' : 'A') : null}));
+  let first = st.first === 'rand' ? Math.floor(Math.random() * n) : Math.min(n - 1, +st.first || 0);
+  S.duel = {mode, start:lp, players, sel:first, first, cur:first, turn:1, phase:0, log:[], undo:[], winner:null,
+    t0:Date.now(), elapsed:0, running:true, since:Date.now()};
+  duelLog(`Bắt đầu ván ${modeOf(mode)[1]} · ${fmtLP(lp)} LP · ${players[first].name} đi trước` + (st.first === 'rand' ? ' (bốc ngẫu nhiên)' : ''));
+  S.duelSetup = null; S.duelIn = '';
+  duelSave(); renderDuel();
+}
+
+/* ---------- Ghi lại & hoàn tác ---------- */
+function duelLog(txt){ const d = S.duel; d.log.unshift({at:Date.now(), turn:d.turn, txt}); if (d.log.length > 300) d.log.length = 300; }
+function duelSnap(){
+  const d = S.duel;
+  d.undo.push(JSON.stringify({players:d.players, cur:d.cur, turn:d.turn, phase:d.phase, sel:d.sel, winner:d.winner}));
+  if (d.undo.length > 60) d.undo.shift();
+}
+function duelUndo(){
+  const d = S.duel; if (!d || !d.undo.length) { toast('Không còn gì để hoàn tác'); return; }
+  Object.assign(d, JSON.parse(d.undo.pop()));
+  if (!d.winner && d.autoPaused) { d.autoPaused = false; d.running = true; d.since = Date.now(); }   // hoàn tác ván đã kết thúc: đồng hồ chạy tiếp
+  duelLog('↶ Hoàn tác bước trước');
+  duelSave(); renderDuel();
+}
+
+/* ---------- LP ---------- */
+function duelApply(delta, why){
+  const d = S.duel, p = d.players[d.sel];
+  if (!p || !delta) return;
+  if (p.out && delta < 0) { toast(`${p.name} đã hết LP`); return; }
+  duelSnap();
+  const before = p.lp;
+  p.lp = Math.max(0, p.lp + delta);
+  if (p.lp > 0 && p.out) p.out = false;
+  duelLog(`${p.name}: ${fmtLP(before)} ${delta < 0 ? '−' : '+'} ${fmtLP(Math.abs(delta))} = ${fmtLP(p.lp)}` + (why ? ` (${why})` : ''));
+  if (p.lp === 0 && !p.out) { p.out = true; duelLog(`💀 ${p.name} hết LP`); }
+  duelCheckWin();
+  if (navigator.vibrate) try { navigator.vibrate(delta < 0 ? 25 : 12); } catch(e) {}
+  S.duelIn = '';
+  duelSave(); renderDuel(delta < 0 ? 'hit' : 'heal');
+}
+function duelHalf(){
+  const d = S.duel, p = d.players[d.sel]; if (!p || p.out) return;
+  duelApply(-Math.ceil(p.lp / 2), 'trả một nửa LP');
+}
+function duelCheckWin(){
+  const d = S.duel, alive = d.players.filter(p => !p.out);
+  let w = null;
+  if (d.mode === '2v2') {
+    const teams = [...new Set(alive.map(p => p.team))];
+    if (teams.length === 1) w = `Đội ${teams[0]} (${d.players.filter(p => p.team === teams[0]).map(p => p.name).join(' & ')})`;
+  } else if (alive.length === 1) w = alive[0].name;
+  if (alive.length === 0) w = 'Hòa';
+  if (w && !d.winner) { d.winner = w; if (d.running) { d.running = false; d.autoPaused = true; d.elapsed += Date.now() - d.since; } duelLog(`🏆 ${w === 'Hòa' ? 'Hòa' : w + ' thắng'}`); }
+  if (!w) d.winner = null;
+}
+function duelKey(k){
+  if (k === 'C') S.duelIn = '';
+  else if (k === '⌫') S.duelIn = S.duelIn.slice(0, -1);
+  else if ((S.duelIn + k).length <= 6) S.duelIn = (S.duelIn + k).replace(/^0+/, '');
+  renderDuelInput();
+}
+
+/* ---------- Lượt & phase ---------- */
+function duelNextPhase(){
+  const d = S.duel;
+  if (d.phase < PHASES.length - 1) { duelSnap(); d.phase++; duelSave(); renderDuel(); }
+  else duelNextTurn();
+}
+function duelSetPhase(i){ const d = S.duel; if (d.phase === i) return; duelSnap(); d.phase = i; duelSave(); renderDuel(); }
+function duelNextTurn(){
+  const d = S.duel, n = d.players.length;
+  duelSnap();
+  let c = d.cur;
+  for (let k = 0; k < n; k++) { c = (c + 1) % n; if (!d.players[c].out) break; }
+  d.cur = c; d.turn++; d.phase = 0; d.sel = c;
+  duelLog(`— Lượt ${d.turn}: ${d.players[c].name} —`);
+  duelSave(); renderDuel();
+}
+function phaseTip(){
+  const d = S.duel, multi = d.mode !== '1v1', ph = PHASES[d.phase];
+  const rule = k => ((S.cfg && S.cfg.rules) || []).find(r => r[0].includes(k));
+  const tips = {
+    'Draw': ['Bốc 1 lá.', d.turn === 1 ? 'Luật nhóm: người đi trước VẪN được bốc ở lượt đầu.' : null],
+    'Standby': ['Trả chi phí duy trì và xử lý hiệu ứng "trong Standby Phase" (vd. Imperial Order trả 700 LP).'],
+    'Main 1': ['Triệu hồi thường / úp 1 quái mỗi lượt, kích hoạt Phép, úp Phép/Bẫy, đổi tư thế quái (mỗi quái 1 lần, không đổi quái vừa ra sân).'],
+    'Battle': d.turn === 1 ? ['Lượt đầu tiên của ván: người đi trước KHÔNG được tấn công.' + (d.mode.startsWith('br') ? ' (luật Battle Royal của nhóm)' : '')]
+      : ['Mỗi quái tấn công tối đa 1 lần. Không có quái thủ thì tấn công trực tiếp.', multi ? 'Đấu nhiều người: chọn rõ tấn công ai trước khi tuyên bố.' : null],
+    'Main 2': ['Có thể triệu hồi thường nếu Main 1 chưa dùng; úp bài chuẩn bị cho lượt đối thủ.'],
+    'End': ['Hiệu ứng "đến End Phase" hết hạn. Trên tay quá 6 lá thì bỏ bớt xuống mộ còn 6.',
+      multi && rule('End Phase') ? 'Luật nhóm: ' + rule('End Phase')[1] + '.' : null],
+  };
+  return (tips[ph] || []).filter(Boolean);
+}
+function duelClock(){
+  const d = S.duel, e = $('#duelClock'); if (!d || !e) return;
+  const ms = d.elapsed + (d.running ? Date.now() - d.since : 0), s = Math.floor(ms / 1000);
+  e.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` + (d.running ? '' : ' ⏸');
+}
+function duelToggleClock(){
+  const d = S.duel; if (!d || d.winner) return;
+  if (d.running) { d.elapsed += Date.now() - d.since; d.running = false; } else { d.since = Date.now(); d.running = true; }
+  duelSave(); duelClock();
+}
+
+/* ---------- Đồng xu / xúc xắc ---------- */
+S.coinN = 1; S.diceN = 1;
+function duelCoin(){
+  const body = el('div', {class:'dtoss'});
+  const run = () => {
+    const r = Array.from({length:S.coinN}, () => Math.random() < .5);
+    fill(body, el('div', {class:'tossrow'}, r.map((h, i) => el('div', {class:'coin ' + (h ? 'h' : 't'), style:`animation-delay:${i * 90}ms`}, h ? 'Ngửa' : 'Sấp'))),
+      el('p', {class:'tossres'}, r.length === 1 ? (r[0] ? 'Ngửa (Heads)' : 'Sấp (Tails)') : `${r.filter(Boolean).length} Ngửa · ${r.filter(h => !h).length} Sấp`));
+    if (S.duel) { duelLog(`🪙 Tung ${r.length} đồng xu: ${r.map(h => h ? 'Ngửa' : 'Sấp').join(', ')}`); duelSave(); }
+  };
+  const seg = el('div', {class:'seg', style:'margin-bottom:10px'}, [1, 2, 3].map(n => el('button', {type:'button', class:S.coinN === n ? 'on' : '', onclick:e => { S.coinN = n; e.target.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); run(); }}, `${n} đồng`)));
+  sheet('🪙 Tung đồng xu', seg, body, el('p', {class:'note'}, 'Ngửa = Heads, Sấp = Tails (theo card text tiếng Anh).'),
+    el('div', {class:'actions'}, el('button', {class:'btn gold', id:'tossAgain', onclick:run}, 'Tung lại')));
+  run();
+}
+const DIE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+function duelDice(){
+  const body = el('div', {class:'dtoss'});
+  const run = () => {
+    const r = Array.from({length:S.diceN}, () => 1 + Math.floor(Math.random() * 6));
+    fill(body, el('div', {class:'tossrow'}, r.map((v, i) => el('div', {class:'die', style:`animation-delay:${i * 90}ms`}, el('span', {}, DIE[v]), el('b', {}, v)))),
+      el('p', {class:'tossres'}, r.length === 1 ? `Ra ${r[0]}` : `${r.join(' + ')} = ${r.reduce((a, b) => a + b, 0)}`));
+    if (S.duel) { duelLog(`🎲 Gieo ${r.length} xúc xắc: ${r.join(', ')}`); duelSave(); }
+  };
+  const seg = el('div', {class:'seg', style:'margin-bottom:10px'}, [1, 2].map(n => el('button', {type:'button', class:S.diceN === n ? 'on' : '', onclick:e => { S.diceN = n; e.target.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target)); run(); }}, `${n} xúc xắc`)));
+  sheet('🎲 Gieo xúc xắc', seg, body, el('div', {class:'actions'}, el('button', {class:'btn gold', id:'diceAgain', onclick:run}, 'Gieo lại')));
+  run();
+}
+function duelHistory(){
+  const d = S.duel;
+  sheet('📜 Lịch sử ván', d && d.log.length ? el('ol', {class:'dlog'}, d.log.map(x => el('li', {}, el('small', {}, `L${x.turn} · ${new Date(x.at).toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'})}`), ' ', x.txt)))
+    : el('p', {class:'note'}, 'Chưa có gì.'));
+}
+function duelRules(){
+  const rules = ((S.cfg && S.cfg.rules) || []).filter(r => /Lượt đầu|2v2|Battle Royal|nhiều người|errata/i.test(r[0]));
+  sheet('📖 Luật khi đấu',
+    el('table', {class:'rules'}, el('tbody', {},
+      el('tr', {}, el('td', {}, 'LP khởi đầu'), el('td', {}, `${fmtLP(DUEL_LP)} (như anime)`)),
+      rules.map(([a, b]) => el('tr', {}, el('td', {}, a), el('td', {}, b))),
+      el('tr', {}, el('td', {}, 'Thứ tự phase'), el('td', {}, PHASES.join(' → '))),
+      el('tr', {}, el('td', {}, 'Cuối lượt'), el('td', {}, 'Trên tay tối đa 6 lá (bỏ bớt ở End Phase)')),
+      el('tr', {}, el('td', {}, 'Hết LP / hết bài'), el('td', {}, 'LP về 0 là thua; phải bốc mà Deck hết bài cũng thua')),
+      el('tr', {}, el('td', {}, 'Nửa LP'), el('td', {}, 'Trả "một nửa LP": làm tròn lên phần phải trả')))),
+    el('p', {class:'note'}, 'Luật đầy đủ của nhóm ở tab Thông tin.'));
+}
+
+/* ---------- Giao diện ---------- */
+function renderDuel(flash){
+  const page = $('#duelPage');
+  const back = el('button', {class:'ib', 'aria-label':'Quay lại', onclick:() => closeModal('#duelPage')}); back.innerHTML = ICO_BACK;
+  const d = S.duel;
+  if (!d || S.duelSetup) {
+    if (!S.duelSetup) duelNewSetup();
+    return renderDuelSetup(page, back);
+  }
+  const n = d.players.length;
+  const cards = d.players.map((p, i) => el('button', {type:'button', class:`dpl n${n}` + (i === d.sel ? ' sel' : '') + (p.out ? ' out' : '') + (i === d.cur ? ' cur' : ''), 'data-i':i, onclick:() => { d.sel = i; duelSave(); renderDuel(); }},
+    el('div', {class:'dpn'}, i === d.cur ? el('span', {class:'turnmark'}, '▶') : null, p.name, p.team ? el('span', {class:'team t' + p.team}, 'Đội ' + p.team) : null),
+    el('div', {class:'dlp' + (i === d.sel && flash ? ' ' + flash : '')}, fmtLP(p.lp)),
+    p.out ? el('div', {class:'dout'}, 'Hết LP') : el('div', {class:'dbar'}, el('i', {style:`width:${Math.min(100, p.lp / d.start * 100)}%`}))));
+  const sel = d.players[d.sel];
+  const key = (t, cls, fn) => el('button', {type:'button', class:'dk ' + (cls || ''), onclick:fn || (() => duelKey(t))}, t);
+  fill(page,
+    el('div', {class:'dp-bar'}, back, el('h2', {}, '⚔ Đấu'), el('button', {class:'dclock', id:'duelClock', type:'button', title:'Bấm để tạm dừng / chạy tiếp đồng hồ', onclick:duelToggleClock}),
+      el('button', {class:'btn sm', type:'button', onclick:() => confirmBox('Ván mới?', 'Ván đang đấu sẽ bị xóa (lịch sử cũng mất).', 'Ván mới', () => { duelNewSetup(); })}, 'Ván mới')),
+    el('div', {class:'dp-body duel'},
+      d.winner ? el('div', {class:'dwin'}, d.winner === 'Hòa' ? '🤝 Hòa' : `🏆 ${d.winner} thắng!`, el('small', {}, 'Bấm Hoàn tác nếu ghi nhầm, hoặc Ván mới để đấu tiếp.')) : null,
+      el('div', {class:'dturn'},
+        el('div', {class:'dth'}, el('b', {}, `Lượt ${d.turn}`), ' · ', d.players[d.cur].name, el('button', {type:'button', class:'btn sm gold', style:'margin-left:auto', onclick:duelNextTurn}, 'Lượt sau ›')),
+        el('div', {class:'dph'}, PHASES.map((ph, i) => el('button', {type:'button', class:(i === d.phase ? 'on' : '') + (i < d.phase ? ' done' : ''), onclick:() => duelSetPhase(i)}, ph))),
+        el('div', {class:'dtip'}, el('div', {class:'dtxt'}, phaseTip().map(t => el('p', {}, t))), el('button', {type:'button', class:'btn sm', onclick:duelNextPhase}, d.phase < PHASES.length - 1 ? `Sang ${PHASES[d.phase + 1]} ›` : 'Hết lượt ›'))),
+      el('div', {class:'dplayers n' + n}, cards),
+      el('div', {class:'dcalc'},
+        el('div', {class:'dtarget'}, 'Đang chọn: ', el('b', {}, sel.name), el('span', {id:'duelInput', class:'din'})),
+        el('div', {class:'dkeys'},
+          DUEL_QUICK.map(v => key(`${v.toLocaleString('vi-VN')}`, 'q', () => duelApply(v))),
+          ['7', '8', '9'].map(t => key(t)), key('½', 'half', duelHalf),
+          ['4', '5', '6'].map(t => key(t)), key('C', 'clr'),
+          ['1', '2', '3'].map(t => key(t)), key('⌫', 'clr'),
+          key('0'), key('00'), key('000'), key('+500', 'q heal', () => duelApply(500)),
+          el('button', {type:'button', class:'dk minus', onclick:() => { const v = +S.duelIn; if (v) duelApply(-v); else toast('Nhập số LP trước'); }}, '− Trừ LP'),
+          el('button', {type:'button', class:'dk plus', onclick:() => { const v = +S.duelIn; if (v) duelApply(v); else toast('Nhập số LP trước'); }}, '+ Cộng LP'))),
+      el('div', {class:'duelt'},
+        el('button', {type:'button', class:'btn', onclick:duelCoin}, el('span', {class:'ic'}, '🪙'), 'Đồng xu'),
+        el('button', {type:'button', class:'btn', onclick:duelDice}, el('span', {class:'ic'}, '🎲'), 'Xúc xắc'),
+        el('button', {type:'button', class:'btn', id:'duelUndo', disabled:!d.undo.length, onclick:duelUndo}, el('span', {class:'ic'}, '↶'), 'Hoàn tác'),
+        el('button', {type:'button', class:'btn', onclick:duelHistory}, el('span', {class:'ic'}, '📜'), 'Lịch sử'),
+        el('button', {type:'button', class:'btn', onclick:duelRules}, el('span', {class:'ic'}, '📖'), 'Luật'))));
+  renderDuelInput(); duelClock();
+}
+function renderDuelInput(){
+  const e = $('#duelInput'); if (!e) return;
+  e.textContent = S.duelIn ? (+S.duelIn).toLocaleString('vi-VN') : 'nhập số…';
+  e.classList.toggle('ph', !S.duelIn);
+}
+function renderDuelSetup(page, back){
+  const st = S.duelSetup, [, , n] = modeOf(st.mode);
+  const names = Array.from({length:n}, (_, i) => {
+    const team = st.mode === '2v2' ? (i % 2 ? ' (Đội B)' : ' (Đội A)') : '';
+    return el('label', {}, `Người ${i + 1}${team}`, el('input', {class:'tin', value:st.names[i] || '', placeholder:`Người ${i + 1}`, maxlength:20, 'data-i':i, oninput:e => { st.names[i] = e.target.value; }}));
+  });
+  fill(page,
+    el('div', {class:'dp-bar'}, back, el('h2', {}, '⚔ Ván mới'), S.duel ? el('button', {class:'btn sm', type:'button', onclick:() => { S.duelSetup = null; renderDuel(); }}, 'Quay lại ván') : null),
+    el('div', {class:'dp-body'}, el('div', {class:'dp-inner dsetup'},
+      el('div', {class:'fgl'}, 'Kiểu đấu'),
+      el('div', {class:'fg'}, DUEL_MODES.map(([k, t]) => el('button', {type:'button', class:'fc' + (st.mode === k ? ' on' : ''), 'data-mode':k, onclick:() => { st.mode = k; if (+st.first >= modeOf(k)[2]) st.first = 'rand'; renderDuel(); }}, t))),
+      st.mode === '2v2' ? el('p', {class:'note'}, 'Luật nhóm: mỗi người một sân riêng và LP riêng. Thứ tự lượt: A → B → A → B. Đội nào còn người có LP thì thắng.') : null,
+      st.mode.startsWith('br') ? el('p', {class:'note'}, 'Battle Royal: người đi đầu không được tấn công ở lượt đầu. Người cuối cùng còn LP thắng.') : null,
+      el('div', {class:'form', style:'margin-top:12px'}, names,
+        el('label', {}, 'LP khởi đầu', el('input', {class:'tin', type:'number', inputmode:'numeric', id:'duelLP', value:st.lp, step:500, min:100, oninput:e => { st.lp = e.target.value; }})),
+        el('label', {}, 'Ai đi trước', el('select', {id:'duelFirst', onchange:e => { st.first = e.target.value; }},
+          el('option', {value:'rand', selected:st.first === 'rand'}, '🎲 Bốc ngẫu nhiên'),
+          Array.from({length:n}, (_, i) => el('option', {value:i, selected:String(st.first) === String(i)}, (st.names[i] || '').trim() || `Người ${i + 1}`))))),
+      el('p', {class:'note'}, `Luật nhóm: ${fmtLP(DUEL_LP)} LP như anime. Ván đang đấu được lưu lại, tắt app mở lại vẫn còn.`),
+      el('button', {class:'btn gold', id:'duelGo', type:'button', style:'width:100%;justify-content:center;margin-top:8px;font-size:16px', onclick:duelStart}, '⚔ Bắt đầu'),
+      el('div', {class:'duelt', style:'margin-top:16px'},
+        el('button', {type:'button', class:'btn', onclick:duelCoin}, el('span', {class:'ic'}, '🪙'), 'Đồng xu'),
+        el('button', {type:'button', class:'btn', onclick:duelDice}, el('span', {class:'ic'}, '🎲'), 'Xúc xắc'),
+        el('button', {type:'button', class:'btn', onclick:duelRules}, el('span', {class:'ic'}, '📖'), 'Luật')))));
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#duelBtn')) openDuel(); });
 
 /* ================= Điều hướng ================= */
 function setTab(t, fromBack){
